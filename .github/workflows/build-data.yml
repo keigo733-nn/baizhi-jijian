@@ -19,7 +19,7 @@ jobs:
         with: { repository: keigo733-nn/study-system, ref: jijian-raw, path: raw }
       - uses: actions/setup-python@v5
         with: { python-version: '3.12' }
-      - run: pip install -q pymupdf
+      - run: pip install -q pymupdf pillow
       - name: 解析題目
         run: |
           rm -rf data && python3 tools/build.py raw data
