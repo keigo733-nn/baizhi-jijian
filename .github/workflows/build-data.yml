@@ -1,0 +1,34 @@
+# 白紙技檢：把題庫 PDF（study-system 的 jijian-raw 分支，由你的 Mac 下載）整理成網站用的題目資料 data/
+# 什麼時候跑：手動（Actions → build-data → Run workflow），或改了 tools/ 裡的程式時自動跑
+name: build-data
+on:
+  workflow_dispatch:
+  push:
+    paths: ['tools/**', '.github/workflows/build-data.yml']
+permissions:
+  contents: write
+concurrency: { group: build-data, cancel-in-progress: true }
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: 拿題庫 PDF（jijian-raw 分支）
+        uses: actions/checkout@v4
+        with: { repository: keigo733-nn/study-system, ref: jijian-raw, path: raw }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install -q pymupdf
+      - name: 解析題目
+        run: |
+          rm -rf data && python3 tools/build.py raw data
+          touch .nojekyll
+      - name: 存回專案
+        run: |
+          git config user.name "jijian-bot"
+          git config user.email "jijian-bot@users.noreply.github.com"
+          git add -A data .nojekyll
+          if git diff --cached --quiet; then echo "沒有變更"; exit 0; fi
+          git commit -q -m "題目資料更新 $(date -u +%F)"
+          git push -q
