@@ -74,6 +74,12 @@ input[type=search]{width:100%;font:inherit;padding:11px 14px;border:1px solid va
 .opt.right{border-color:var(--ok);background:var(--ok-soft)}.opt.right .k{background:var(--ok);border-color:var(--ok);color:#fff}
 .opt.wrong{border-color:var(--bad);background:var(--bad-soft)}.opt.wrong .k{background:var(--bad);border-color:var(--bad);color:#fff}
 .opt:disabled{cursor:default;color:inherit}
+.qimg{margin:4px 0 12px;display:grid;gap:6px}.qimg img{display:block;max-width:100%;height:auto;border:1px solid var(--line);border-radius:10px;background:#fff}
+.qimg:not(.whole) img{max-height:340px;width:auto;justify-self:start}
+.qimg.whole .sc{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:10px;background:#fff}
+.qimg.whole img{border:0;border-radius:0;max-width:none;width:max(100%,640px)}
+.qimg .swipe{display:none}@media(max-width:640px){.qimg .swipe{display:block}}
+.opts.grid{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}.opts.grid .k{display:none}.opts.grid .opt{justify-content:center}
 .verdict{margin:12px 0 0;padding:10px 14px;border-radius:12px;font-weight:600}
 .verdict.ok{background:var(--ok-soft);color:var(--ok)}.verdict.no{background:var(--bad-soft);color:var(--bad)}
 .verdict small{display:block;font-weight:400;color:var(--ink)}
@@ -121,7 +127,7 @@ async function questionsOf(job) {
   const out = [];
   for (const b of [...job.own, ...job.com]) {
     const B = await loadBank(b), com = job.com.includes(b);
-    for (const [no, wi, ans, q, o] of B.q) out.push({ k: b + ':' + wi + ':' + no, bank: b, no, wi, wn: (com ? B.name.replace(/─共用工作項目/, '') : (B.pid !== job.pid ? B.name.replace(/─共用工作項目/, '') + '・' : '') + (B.wi[wi] || '')), wkey: b + '#' + wi, ans, q, o, com });
+    for (const [no, wi, ans, q, o, x] of B.q) out.push({ k: b + ':' + wi + ':' + no, bank: b, no, wi, ...pics(b, x, o), wn: (com ? B.name.replace(/─共用工作項目/, '') : (B.pid !== job.pid ? B.name.replace(/─共用工作項目/, '') + '・' : '') + (B.wi[wi] || '')), wkey: b + '#' + wi, ans, q, o, com });
   }
   return out;
 }
@@ -137,7 +143,18 @@ const isDone = k => S.st[k]?.s === 1, isWrong = k => S.st[k]?.s === -1;
 /* 選項打亂：選項裡有「以上皆是」「①②」這類指涉位置的字，就不打亂 */
 const NOSHUF = /以上|皆是|皆非|皆正確|皆錯誤|均是|均非|前述|上述|[①②③④]|選項/;
 function shuffle(a) { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; }
-const orderOf = q => q.o.some(x => NOSHUF.test(x)) ? q.o.map((_, i) => i) : shuffle(q.o.map((_, i) => i));
+/* 圖片：f＝題目附圖（選項是文字）；w＝整題截圖（選項印在圖上，按鈕只放 1～4，不能打亂） */
+function pics(b, x, o) {
+  if (!x) return {};
+  const url = n => DATA + 'img/' + b + '/' + n;
+  if (x.w) return { whole: x.w.map(url), o: Array.from({ length: x.n || 4 }, (_, i) => '') };
+  return { figs: x.f.map(url), o };
+}
+const figHtml = q => q.whole ? `<div class="qimg whole"><div class="sc">${q.whole.map(u => `<img src="${u}" alt="題目與選項（原題庫截圖）" loading="lazy">`).join('')}</div><span class="muted small swipe">圖太小可以左右滑動，或用兩指放大</span></div>`
+  : q.figs ? `<div class="qimg">${q.figs.map(u => `<img src="${u}" alt="題目附圖" loading="lazy">`).join('')}</div>` : '';
+const stemHtml = q => q.whole ? figHtml(q) : `<div class="stem">${esc(q.q)}</div>${figHtml(q)}`;
+const optText = (q, oi) => q.whole ? `<b style="font-size:1.3rem">${'①②③④⑤⑥'[oi]}</b>` : esc(q.o[oi]);
+const orderOf = q => q.whole ? q.o.map((_, i) => i) : q.o.some(x => NOSHUF.test(x)) ? q.o.map((_, i) => i) : shuffle(q.o.map((_, i) => i));
 const LETTER = '①②③④⑤⑥';
 /* ========== 路由 ========== */
 const routes = { home, pick, practice, wrongs, mock, result, about };
@@ -205,7 +222,7 @@ async function home() {
     <div class="card"><h2>專業科目・依工作項目</h2><p class="muted small">點工作項目，只練這一項。</p><ul class="wis">${own.map(wi).join('')}</ul></div>
     <div class="card"><h2>共同科目</h2><p class="muted small">每個職類都要考，每一科固定抽 4 題，合計 16 題（約佔 16～20 分）。四科共 400 題，先練熟最划算。</p><ul class="wis">${com.map(wi).join('')}</ul>
       <button type="button" class="btn" data-go="practice?scope=com" style="margin-top:8px">只練共同科目</button></div>
-    ${skipped ? `<p class="note">這個職類有 ${skipped} 題附圖（電路圖、零件圖等）或選項是圖片，網頁還沒辦法正確顯示，暫時沒有收錄。考前請另外看<a href="https://owinform.wdasec.gov.tw/" target="_blank" rel="noopener">技檢中心的原始 PDF</a>。</p>` : ''}
+    ${skipped > 0 ? `<p class="note">這個職類有 ${skipped} 題解析不出來，暫時沒有收錄，考前請另外看<a href="https://owinform.wdasec.gov.tw/" target="_blank" rel="noopener">技檢中心的原始 PDF</a>。</p>` : ''}
     ${foot()}`;
   $$('[data-go]', v).forEach(b => b.onclick = () => go(b.dataset.go));
   $$('[data-w]', v).forEach(b => b.onclick = () => go('practice?scope=' + encodeURIComponent(b.dataset.w)));
@@ -238,10 +255,10 @@ function drawQ() {
   const left = P.queue.length + P.retry.length;
   v.innerHTML = `<div class="card">
     <div class="qhead"><span>${esc(P.label)}${P.review ? '・複習' : ''}・${esc(q.wn)}</span><span>${multi ? '<span class="qtag m">複選</span> ' : ''}${r?.s === -1 ? '<span class="qtag w">之前做錯過</span> ' : ''}第 ${q.no} 題</span></div>
-    <div class="stem">${esc(q.q)}</div>
-    <div class="opts">${P.order.map((oi, i) => `<button type="button" class="opt" data-i="${oi}"><span class="k">${i + 1}</span><span>${esc(q.o[oi])}</span></button>`).join('')}</div>
+    ${stemHtml(q)}
+    <div class="opts${q.whole ? ' grid' : ''}">${P.order.map((oi, i) => `<button type="button" class="opt" data-i="${oi}"><span class="k">${i + 1}</span><span>${optText(q, oi)}</span></button>`).join('')}</div>
     <div id="vd"></div></div>
-    <p class="muted small">選項順序每次都會重新排列，原本的題號是第 ${q.no} 題。${multi ? '複選題：選完全部答案再按「送出」，要全對才算對。' : ''}</p>
+    <p class="muted small">${q.whole ? '這題的選項印在圖上，選項順序維持原題庫，請看圖上的 ①②③④ 作答。' : '選項順序每次都會重新排列，'}原本的題號是第 ${q.no} 題。${multi ? '複選題：選完全部答案再按「送出」，要全對才算對。' : ''}</p>
     <div class="dock"><div class="in"><span class="prog"><span id="pg">這一輪答了 ${P.n} 題・答對 ${P.right}・還有 ${left} 題</span><br><a href="#home">先休息，回首頁</a></span>
       <button type="button" class="btn primary" id="nx">${multi ? '送出' : '下一題'}</button></div></div>`;
   $('#nx').disabled = true;
@@ -312,8 +329,8 @@ const fmt = ms => { ms = Math.max(0, ms); const m = Math.floor(ms / 60e3), s = M
 function drawMock() {
   const x = M.list[M.i], q = x.q, multi = q.ans.length > 1, v = $('#view'), n = M.list.length, answered = M.list.filter(y => y.sel.size).length;
   v.innerHTML = `<div class="card"><div class="qhead"><span>模擬考・第 ${M.i + 1} / ${n} 題</span><span>${multi ? '<span class="qtag m">複選</span> ' : ''}${x.pt} 分</span></div>
-    <div class="stem">${esc(q.q)}</div>
-    <div class="opts">${x.order.map((oi, i) => `<button type="button" class="opt${x.sel.has(oi) ? ' sel' : ''}" data-i="${oi}"><span class="k">${i + 1}</span><span>${esc(q.o[oi])}</span></button>`).join('')}</div></div>
+    ${stemHtml(q)}
+    <div class="opts${q.whole ? ' grid' : ''}">${x.order.map((oi, i) => `<button type="button" class="opt${x.sel.has(oi) ? ' sel' : ''}" data-i="${oi}"><span class="k">${i + 1}</span><span>${optText(q, oi)}</span></button>`).join('')}</div></div>
     <details class="card"><summary class="small">題目一覽（已作答 ${answered}/${n}）</summary><div class="navgrid">${M.list.map((y, i) => `<button type="button" data-n="${i}" class="${y.sel.size ? 'done' : ''}${i === M.i ? ' cur' : ''}">${i + 1}</button>`).join('')}</div></details>
     <div class="dock"><div class="in"><span class="prog">剩下 <span class="timer" id="tm">${fmt(M.end - Date.now())}</span><br>已作答 ${answered}/${n}</span>
       <button type="button" class="btn" id="pv"${M.i ? '' : ' disabled'}>上一題</button>
@@ -346,8 +363,8 @@ function result() {
     <div class="row" style="justify-content:center"><a class="btn primary" href="#wrongs">練錯題本</a><a class="btn" href="#mock">再考一次</a><a class="btn" href="#home">回首頁</a></div></div>
     ${wrong.length ? `<div class="card"><h2>做錯的 ${wrong.length} 題（已收進錯題本）</h2>${wrong.map(x => {
       const want = new Set([...x.q.ans].map(c => +c - 1));
-      return `<div style="border-top:1px dotted var(--line);padding:10px 0"><div class="small muted">${esc(x.q.wn)}・原第 ${x.q.no} 題</div><div>${esc(x.q.q)}</div>
-        <div class="small" style="margin-top:4px">${x.order.map((oi, i) => `<div style="color:${want.has(oi) ? 'var(--ok)' : x.sel.has(oi) ? 'var(--bad)' : 'inherit'}">${want.has(oi) ? '✓' : x.sel.has(oi) ? '✗' : '・'} ${i + 1}. ${esc(x.q.o[oi])}</div>`).join('')}</div></div>`;
+      return `<div style="border-top:1px dotted var(--line);padding:10px 0"><div class="small muted">${esc(x.q.wn)}・原第 ${x.q.no} 題</div>${x.q.whole ? figHtml(x.q) : `<div>${esc(x.q.q)}</div>${figHtml(x.q)}`}
+        <div class="small" style="margin-top:4px">${x.order.map((oi, i) => `<div style="color:${want.has(oi) ? 'var(--ok)' : x.sel.has(oi) ? 'var(--bad)' : 'inherit'}">${want.has(oi) ? '✓' : x.sel.has(oi) ? '✗' : '・'} ${i + 1}. ${optText(x.q, oi)}</div>`).join('')}</div></div>`;
     }).join('')}</div>` : ''}`;
 }
 /* ========== 關於 ========== */
@@ -355,7 +372,7 @@ function about() {
   $('#view').innerHTML = `<h1>關於白紙技檢</h1><div class="card">
     <p>學科題庫是公開的，考的就是題庫裡的題目。所以準備方法很單純：<b>把每一題都做到對</b>。</p>
     <p>・選項每次都重新排列，背「答案是 3」沒有用，要真的認得答案。<br>・做錯的題目自動收進錯題本，隔幾題就再考一次，<b>連續答對 2 次</b>才畢業。<br>・模擬考照實際配分，60 分及格。<br>・紀錄存在這台裝置的瀏覽器裡，不用註冊。</p>
-    <p class="small muted">題目與答案來自${esc(IDX?.source || '勞動部勞動力發展署技能檢定中心「學科測試參考資料」')}（更新於 ${esc(IDX?.updated || '')}）。技檢中心說明：學科參考資料僅供參考，不得做為測試試題或答案之依據。附圖的題目暫未收錄。</p></div>${foot()}`;
+    <p class="small muted">題目與答案來自${esc(IDX?.source || '勞動部勞動力發展署技能檢定中心「學科測試參考資料」')}（更新於 ${esc(IDX?.updated || '')}）。技檢中心說明：學科參考資料僅供參考，不得做為測試試題或答案之依據。附圖的題目直接用原題庫的截圖顯示；選項印在圖上的題目，選項順序維持原樣。</p></div>${foot()}`;
 }
 const foot = () => `<div class="foot">白紙技檢是「白紙系列」的一員：<a href="https://keigo733-nn.github.io/">白紙書房・白紙六法・白紙手邊 →</a><br>
   題庫來源：技能檢定中心學科測試參考資料${IDX ? `（${esc(IDX.updated)} 下載）` : ''}・<a href="#about">關於白紙技檢</a><br>
