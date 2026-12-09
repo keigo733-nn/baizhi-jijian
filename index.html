@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>白紙技檢｜技術士學科題庫，每一題都做到對</title>
+<meta name="description" content="技術士技能檢定學科題庫練習：全部職類、共同科目，選項每次重新排列，錯題自動收集反覆練，模擬考 60 分及格。免費、免註冊。">
+<meta name="theme-color" content="#2F6FA8">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2048%2048%22%3E%3Cpath%20d%3D%22M9%2011h17l7%207v22a3%203%200%200%201-3%203H9a3%203%200%200%201-3-3V14a3%203%200%200%201%203-3z%22%20fill%3D%22%23fff%22%20stroke%3D%22%2319222E%22%20stroke-width%3D%222%22/%3E%3Cpath%20d%3D%22M26%2011v5a2%202%200%200%200%202%202h5%22%20fill%3D%22%23E0592A%22/%3E%3Cpath%20d%3D%22M12%2028l5%205%2010-11%22%20fill%3D%22none%22%20stroke%3D%22%232F6FA8%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E">
+<style>
+:root{
+  --paper:#F3F6F9;--card:#fff;--ink:#19222E;--sub:#5D6977;--line:#DCE3EA;
+  --blue:#2F6FA8;--blue-soft:#E3EEF8;--seal:#E0592A;--seal-soft:#FBE6DC;--ok:#2E8B57;--ok-soft:#E1F2E8;--bad:#C0392B;--bad-soft:#FBE3E0;
+  --sans:"Noto Sans TC",-apple-system,BlinkMacSystemFont,"PingFang TC","Microsoft JhengHei",sans-serif;
+  --serif:"Noto Serif TC","Songti TC","PMingLiU",serif;
+  --r:14px;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.7 var(--sans)}
+button{font:inherit;color:inherit;cursor:pointer}
+a{color:var(--blue)}
+.wrap{max-width:760px;margin:0 auto;padding:0 16px 90px}
+header.top{position:sticky;top:0;z-index:5;background:color-mix(in oklab,var(--paper) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+header.top .in{max-width:760px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:10px}
+.brand{font:800 1.15rem var(--serif);text-decoration:none;color:var(--ink);display:flex;align-items:center;gap:8px}
+.brand small{font:500 .72rem var(--sans);color:var(--sub)}
+.top .job{margin-left:auto;font-size:.85rem;color:var(--sub);text-align:right;line-height:1.3;background:none;border:0;padding:4px 0}
+.top .job b{color:var(--ink);display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px;margin:14px 0}
+h1{font:800 1.5rem/1.35 var(--serif);margin:18px 0 6px}
+h2{font:700 1.08rem/1.4 var(--sans);margin:0 0 8px}
+.muted{color:var(--sub)}.small{font-size:.86rem}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--line);background:#fff;border-radius:999px;padding:9px 18px;font-weight:600;text-decoration:none;color:var(--ink)}
+.btn.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn.seal{background:var(--seal);border-color:var(--seal);color:#fff}
+.btn.wide{width:100%;padding:13px}
+.btn:disabled{opacity:.45;cursor:default}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+input[type=search]{width:100%;font:inherit;padding:11px 14px;border:1px solid var(--line);border-radius:12px;background:#fff}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:4px 12px;font-size:.88rem}
+.chip.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.joblist{list-style:none;margin:0;padding:0}
+.joblist li{border-top:1px solid var(--line);padding:10px 2px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.joblist .nm{font-weight:700;flex:1;min-width:10em}
+.joblist .nm small{display:block;font-weight:400;color:var(--sub);font-size:.8rem}
+.lvbtn{border:1px solid var(--blue);color:var(--blue);background:#fff;border-radius:999px;padding:3px 12px;font-size:.88rem;font-weight:600}
+.lvbtn:hover{background:var(--blue-soft)}
+.big{display:flex;align-items:center;gap:18px}
+.ring{--p:0;width:108px;height:108px;border-radius:50%;flex:none;background:conic-gradient(var(--ok) calc(var(--p)*1%),var(--line) 0);display:grid;place-items:center}
+.ring>div{width:84px;height:84px;border-radius:50%;background:#fff;display:grid;place-items:center;text-align:center;line-height:1.15}
+.ring b{font-size:1.35rem}.ring span{font-size:.72rem;color:var(--sub)}
+.bar{height:8px;border-radius:99px;background:var(--line);overflow:hidden;flex:1;min-width:60px}
+.bar i{display:block;height:100%;background:var(--ok);border-radius:99px}
+.bar i.w{background:var(--bad)}
+.wis{list-style:none;padding:0;margin:0}
+.wis li{display:grid;grid-template-columns:1fr 110px auto;gap:10px;align-items:center;padding:7px 0;border-top:1px dotted var(--line);font-size:.92rem}
+.wis li button{all:unset;cursor:pointer;color:var(--blue)}
+.wis .n{font-variant-numeric:tabular-nums;color:var(--sub);font-size:.82rem;text-align:right;min-width:5.5em}
+@media(max-width:520px){.wis li{grid-template-columns:1fr 70px}.wis .n{grid-column:1/-1;text-align:left;margin-top:-6px}}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.act{border:1px solid var(--line);background:#fff;border-radius:var(--r);padding:14px;text-align:left}
+.act b{display:block;font-size:1.02rem}.act span{font-size:.82rem;color:var(--sub)}
+.act.main{grid-column:1/-1;background:var(--blue);color:#fff;border-color:var(--blue)}.act.main span{color:#dbe8f5}
+.qhead{display:flex;justify-content:space-between;gap:8px;font-size:.82rem;color:var(--sub);margin-bottom:6px;flex-wrap:wrap}
+.qtag{font-weight:700;border-radius:999px;padding:0 8px}
+.qtag.m{background:var(--seal-soft);color:var(--seal)}.qtag.w{background:var(--bad-soft);color:var(--bad)}
+.stem{font-size:1.08rem;line-height:1.8;margin:4px 0 12px;white-space:pre-wrap}
+.opts{display:grid;gap:8px}
+.opt{display:flex;gap:10px;align-items:flex-start;text-align:left;width:100%;border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:11px 13px;line-height:1.6}
+.opt .k{flex:none;width:1.7em;height:1.7em;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;font-size:.85rem;font-weight:700;color:var(--sub)}
+.opt.sel{border-color:var(--blue);background:var(--blue-soft)}.opt.sel .k{border-color:var(--blue);color:var(--blue)}
+.opt.right{border-color:var(--ok);background:var(--ok-soft)}.opt.right .k{background:var(--ok);border-color:var(--ok);color:#fff}
+.opt.wrong{border-color:var(--bad);background:var(--bad-soft)}.opt.wrong .k{background:var(--bad);border-color:var(--bad);color:#fff}
+.opt:disabled{cursor:default;color:inherit}
+.verdict{margin:12px 0 0;padding:10px 14px;border-radius:12px;font-weight:600}
+.verdict.ok{background:var(--ok-soft);color:var(--ok)}.verdict.no{background:var(--bad-soft);color:var(--bad)}
+.verdict small{display:block;font-weight:400;color:var(--ink)}
+.dock{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom));z-index:6}
+.dock .in{max-width:760px;margin:0 auto;display:flex;gap:10px;align-items:center}
+.dock .prog{flex:1;font-size:.82rem;color:var(--sub)}
+.timer{font-variant-numeric:tabular-nums;font-weight:700}
+.navgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(34px,1fr));gap:5px;margin-top:8px}
+.navgrid button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:3px 0;font-size:.78rem}
+.navgrid button.done{background:var(--blue-soft);border-color:var(--blue)}.navgrid button.cur{outline:2px solid var(--seal)}
+.navgrid button.r{background:var(--ok-soft);border-color:var(--ok)}.navgrid button.x{background:var(--bad-soft);border-color:var(--bad)}
+.score{font:800 3rem/1 var(--serif);margin:6px 0}
+.pass{color:var(--ok)}.fail{color:var(--bad)}
+.foot{margin:30px 0 0;font-size:.8rem;color:var(--sub);line-height:1.8}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:8px 16px;border-radius:999px;font-size:.88rem;z-index:20;opacity:0;transition:.2s;pointer-events:none}
+.toast.on{opacity:1}
+.note{background:var(--blue-soft);border-radius:12px;padding:10px 14px;font-size:.88rem}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+<header class="top"><div class="in">
+  <a class="brand" href="#home">白紙技檢 <small>by Yellow思考路徑</small></a>
+  <button class="job" id="jobBtn" type="button" hidden></button>
+</div></header>
+<main class="wrap" id="view"><p class="muted" style="margin-top:30px">載入中…</p></main>
+<div class="toast" id="toast"></div>
+<script>
+'use strict';
+/* ========== 資料與儲存 ========== */
+const DATA = 'data/';
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const KEY = 'bzjj:v1';   // 題目的鍵：題庫檔:工作項目:題號（題號每個工作項目重新從 1 開始）
+let S = (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } })();
+S.st ||= {}; S.mocks ||= [];
+let saveT = 0; const save = () => { clearTimeout(saveT); saveT = setTimeout(() => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { toast('瀏覽器空間不足，紀錄沒有存到'); } }, 150); };
+const toast = m => { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove('on'), 2200); };
+let IDX = null; const BANK = {};
+async function loadIndex() { if (!IDX) IDX = await fetch(DATA + 'index.json').then(r => { if (!r.ok) throw new Error('題庫目錄載入失敗'); return r.json(); }); return IDX; }
+async function loadBank(id) { if (!BANK[id]) BANK[id] = await fetch(DATA + 'b/' + id + '.json').then(r => { if (!r.ok) throw new Error('題庫載入失敗'); return r.json(); }); return BANK[id]; }
+const jobOf = id => IDX.jobs.find(j => j.id === id);
+/** 一個職類級別的全部題目：[{k, bank, no, wi, wn, ans, q, o, com}] */
+async function questionsOf(job) {
+  const out = [];
+  for (const b of [...job.own, ...job.com]) {
+    const B = await loadBank(b), com = job.com.includes(b);
+    for (const [no, wi, ans, q, o] of B.q) out.push({ k: b + ':' + wi + ':' + no, bank: b, no, wi, wn: (com ? B.name.replace(/─共用工作項目/, '') : (B.pid !== job.pid ? B.name.replace(/─共用工作項目/, '') + '・' : '') + (B.wi[wi] || '')), wkey: b + '#' + wi, ans, q, o, com });
+  }
+  return out;
+}
+/* 熟練度：s=1 已做對（畢業）；s=-1 做錯、還沒補回來；c=補回來需要的連續答對次數；w=累計錯幾次 */
+const st = k => S.st[k] || null;
+function record(k, ok) {
+  const r = S.st[k] || { s: 0, c: 0, w: 0 };
+  if (ok) { if (r.s === -1) { r.c++; if (r.c >= 2) { r.s = 1; r.c = 0; } } else r.s = 1; }
+  else { r.s = -1; r.c = 0; r.w++; }
+  r.t = Date.now(); S.st[k] = r; save(); return r;
+}
+const isDone = k => S.st[k]?.s === 1, isWrong = k => S.st[k]?.s === -1;
+/* 選項打亂：選項裡有「以上皆是」「①②」這類指涉位置的字，就不打亂 */
+const NOSHUF = /以上|皆是|皆非|皆正確|皆錯誤|均是|均非|前述|上述|[①②③④]|選項/;
+function shuffle(a) { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; }
+const orderOf = q => q.o.some(x => NOSHUF.test(x)) ? q.o.map((_, i) => i) : shuffle(q.o.map((_, i) => i));
+const LETTER = '①②③④⑤⑥';
+/* ========== 路由 ========== */
+const routes = { home, pick, practice, wrongs, mock, result, about };
+function go(h) { location.hash = h; }
+async function route() {
+  const [name, qs] = location.hash.replace(/^#/, '').split('?');
+  const p = Object.fromEntries(new URLSearchParams(qs || ''));
+  try { await loadIndex(); } catch (e) { $('#view').innerHTML = `<div class="card">題庫載入失敗：${esc(e.message)}。請檢查網路後重新整理。</div>`; return; }
+  drawJobBtn();
+  const fn = routes[name] || (S.job ? home : pick);
+  if (!S.job && fn !== pick && fn !== about) return pick();
+  window.scrollTo(0, 0); stopTimer();
+  await fn(p);
+}
+addEventListener('hashchange', route);
+function drawJobBtn() {
+  const b = $('#jobBtn'), j = S.job && jobOf(S.job);
+  b.hidden = !j; if (!j) return;
+  b.innerHTML = `<b>${esc(j.name)}</b>${esc(j.lv)}・換職類`;
+  b.onclick = () => go('pick');
+}
+/* ========== 選職類 ========== */
+async function pick() {
+  const v = $('#view');
+  const groups = new Map();
+  for (const j of IDX.jobs) { const k = j.pid; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(j); }
+  v.innerHTML = `<h1>你要考哪一個職類？</h1>
+    <p class="muted">收錄技能檢定中心公告的全部學科題庫：${IDX.jobs.length} 個職類級別、${Object.values(IDX.banks).reduce((a, b) => a + b.n, 0).toLocaleString()} 題。共同科目（職業安全衛生、工作倫理與職業道德、環境保護、節能減碳）每個職類都會一起練到。</p>
+    <input type="search" id="q" placeholder="搜尋職類，例如：電腦軟體應用、中餐、照顧服務員、堆高機" autocomplete="off">
+    <div class="card" style="padding:4px 16px"><ul class="joblist" id="jl"></ul></div>
+    ${foot()}`;
+  const draw = () => {
+    const q = $('#q').value.trim().replace(/\s/g, '');
+    const rows = [...groups.values()].filter(js => !q || js.some(j => (j.name + j.pid).replace(/\s/g, '').includes(q) || j.name.replace(/[─－]/g, '').includes(q)));
+    $('#jl').innerHTML = rows.slice(0, q ? 200 : 400).map(js => `<li><span class="nm">${esc(js[0].name)}<small>${esc(js[0].pid)}</small></span>
+      <span class="row">${js.map(j => `<button type="button" class="lvbtn" data-j="${j.id}">${esc(j.lv)} <span class="small">${j.n} 題</span></button>`).join('')}</span></li>`).join('') || '<li class="muted">找不到這個職類。</li>';
+  };
+  $('#q').oninput = draw; draw();
+  $('#jl').onclick = e => { const b = e.target.closest('[data-j]'); if (!b) return; S.job = b.dataset.j; save(); go('home'); };
+  if (!S.job) $('#q').focus();
+}
+/* ========== 首頁：進度 ========== */
+async function home() {
+  const v = $('#view'), job = jobOf(S.job);
+  if (!job) { S.job = null; return pick(); }
+  v.innerHTML = '<p class="muted" style="margin-top:30px">載入題庫…</p>';
+  const qs = await questionsOf(job);
+  const done = qs.filter(q => isDone(q.k)).length, wrong = qs.filter(q => isWrong(q.k)).length, seen = qs.filter(q => S.st[q.k]).length;
+  const pct = qs.length ? Math.round(done / qs.length * 100) : 0;
+  const W = new Map(); for (const q of qs) { const w = W.get(q.wkey) || { key: q.wkey, name: q.wn, com: q.com, n: 0, d: 0, x: 0 }; w.n++; if (isDone(q.k)) w.d++; if (isWrong(q.k)) w.x++; W.set(q.wkey, w); }
+  const own = [...W.values()].filter(w => !w.com), com = [...W.values()].filter(w => w.com);
+  const skipped = job.total - job.n;
+  const last = S.mocks.filter(m => m.job === job.id).slice(-3).reverse();
+  const wi = w => `<li><button type="button" data-w="${esc(w.key)}">${esc(w.name)}</button><span class="bar"><i style="width:${w.n ? w.d / w.n * 100 : 0}%"></i></span><span class="n">${w.d}/${w.n}${w.x ? `・<b style="color:var(--bad)">錯 ${w.x}</b>` : ''}</span></li>`;
+  v.innerHTML = `<h1>${esc(job.name)} ${esc(job.lv)}</h1>
+    <div class="card big"><div class="ring" style="--p:${pct}"><div><b>${pct}%</b><span>做對了</span></div></div>
+      <div><b style="font-size:1.1rem">${done.toLocaleString()} / ${qs.length.toLocaleString()} 題已經做對</b><br>
+      <span class="muted small">${done === qs.length ? '全部做對了！去考一次模擬考吧。' : `還差 ${(qs.length - done).toLocaleString()} 題。${wrong ? `其中 <b style="color:var(--bad)">${wrong} 題做錯過還沒補回來</b>（要連續答對 2 次才算數）。` : ''}`}</span></div></div>
+    <div class="actions">
+      <button type="button" class="act main" data-go="practice"><b>▶ 繼續練</b><span>${seen ? '從還沒做對的題目接著練，選項每次都會重新排列' : '從第一題開始，選項每次都會重新排列，不能靠背位置'}</span></button>
+      <button type="button" class="act" data-go="wrongs"><b>錯題本 ${wrong ? `<span style="color:var(--bad)">${wrong}</span>` : ''}</b><span>做錯的自動收在這裡，連續對 2 次才畢業</span></button>
+      <button type="button" class="act" data-go="mock"><b>模擬考</b><span>${/甲|乙/.test(job.lv) ? '單選 60＋複選 20' : '單選 80 題'}，60 分及格</span></button>
+    </div>
+    ${last.length ? `<div class="card"><h2>最近的模擬考</h2>${last.map(m => `<div class="row small"><b class="${m.score >= 60 ? 'pass' : 'fail'}">${m.score} 分</b><span class="muted">${new Date(m.t).toLocaleString('zh-TW', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' })}・答對 ${m.right}/${m.n}</span></div>`).join('')}</div>` : ''}
+    <div class="card"><h2>專業科目・依工作項目</h2><p class="muted small">點工作項目，只練這一項。</p><ul class="wis">${own.map(wi).join('')}</ul></div>
+    <div class="card"><h2>共同科目</h2><p class="muted small">每個職類都要考，每一科固定抽 4 題，合計 16 題（約佔 16～20 分）。四科共 400 題，先練熟最划算。</p><ul class="wis">${com.map(wi).join('')}</ul>
+      <button type="button" class="btn" data-go="practice?scope=com" style="margin-top:8px">只練共同科目</button></div>
+    ${skipped ? `<p class="note">這個職類有 ${skipped} 題附圖（電路圖、零件圖等）或選項是圖片，網頁還沒辦法正確顯示，暫時沒有收錄。考前請另外看<a href="https://owinform.wdasec.gov.tw/" target="_blank" rel="noopener">技檢中心的原始 PDF</a>。</p>` : ''}
+    ${foot()}`;
+  $$('[data-go]', v).forEach(b => b.onclick = () => go(b.dataset.go));
+  $$('[data-w]', v).forEach(b => b.onclick = () => go('practice?scope=' + encodeURIComponent(b.dataset.w)));
+}
+/* ========== 練習（練到每題都對） ========== */
+let P = null;
+async function practice(p) {
+  const job = jobOf(S.job), all = await questionsOf(job), scope = p.scope || '';
+  let pool = all.filter(q => scope === 'com' ? q.com : scope === 'wrong' ? isWrong(q.k) : scope ? q.wkey === scope : true);
+  const label = scope === 'com' ? '共同科目' : scope === 'wrong' ? '錯題本' : scope ? (pool[0]?.wn || '') : '全部題目';
+  // 順序：做錯還沒補回來的 → 沒做過的 → 做過但沒做對的；已做對的不出（全部做對了才從頭複習）
+  let todo = pool.filter(q => !isDone(q.k));
+  const review = !todo.length;
+  if (review) todo = pool;
+  const wr = shuffle(todo.filter(q => isWrong(q.k))), nw = shuffle(todo.filter(q => !S.st[q.k])), rest = shuffle(todo.filter(q => S.st[q.k] && !isWrong(q.k)));
+  P = { label, scope, queue: scope === 'wrong' ? wr : [...wr.slice(0, 10), ...nw, ...wr.slice(10), ...rest], total: pool.length, n: 0, right: 0, review, retry: [] };
+  if (!P.queue.length) { $('#view').innerHTML = `<div class="card"><h2>${esc(label)}</h2><p>${scope === 'wrong' ? '錯題本是空的，做錯的題目會自動收進來。' : '這裡沒有題目。'}</p><a class="btn" href="#home">回首頁</a></div>`; return; }
+  nextQ();
+}
+function nextQ() {
+  // 剛做錯的題目，隔 4 題再出一次
+  const due = P.retry.findIndex(r => r.at <= P.n);
+  const q = due >= 0 ? P.retry.splice(due, 1)[0].q : P.queue.length ? P.queue.shift() : P.retry.length ? P.retry.shift().q : null;
+  if (!q) return practiceDone();
+  P.cur = q; P.order = orderOf(q); P.sel = new Set(); P.answered = false;
+  drawQ();
+}
+function drawQ() {
+  const q = P.cur, multi = q.ans.length > 1, v = $('#view'), r = st(q.k);
+  const left = P.queue.length + P.retry.length;
+  v.innerHTML = `<div class="card">
+    <div class="qhead"><span>${esc(P.label)}${P.review ? '・複習' : ''}・${esc(q.wn)}</span><span>${multi ? '<span class="qtag m">複選</span> ' : ''}${r?.s === -1 ? '<span class="qtag w">之前做錯過</span> ' : ''}第 ${q.no} 題</span></div>
+    <div class="stem">${esc(q.q)}</div>
+    <div class="opts">${P.order.map((oi, i) => `<button type="button" class="opt" data-i="${oi}"><span class="k">${i + 1}</span><span>${esc(q.o[oi])}</span></button>`).join('')}</div>
+    <div id="vd"></div></div>
+    <p class="muted small">選項順序每次都會重新排列，原本的題號是第 ${q.no} 題。${multi ? '複選題：選完全部答案再按「送出」，要全對才算對。' : ''}</p>
+    <div class="dock"><div class="in"><span class="prog"><span id="pg">這一輪答了 ${P.n} 題・答對 ${P.right}・還有 ${left} 題</span><br><a href="#home">先休息，回首頁</a></span>
+      <button type="button" class="btn primary" id="nx">${multi ? '送出' : '下一題'}</button></div></div>`;
+  $('#nx').disabled = true;
+  $$('.opt', v).forEach(b => b.onclick = () => {
+    if (P.answered) return;
+    const i = +b.dataset.i;
+    if (multi) { P.sel.has(i) ? P.sel.delete(i) : P.sel.add(i); b.classList.toggle('sel'); $('#nx').disabled = !P.sel.size; }
+    else { P.sel = new Set([i]); answer(); }
+  });
+  $('#nx').onclick = () => P.answered ? nextQ() : answer();
+}
+function answer() {
+  const q = P.cur, want = new Set([...q.ans].map(c => +c - 1)), ok = want.size === P.sel.size && [...want].every(i => P.sel.has(i));
+  P.answered = true; P.n++; if (ok) P.right++;
+  const r = record(q.k, ok);
+  if (!ok) P.retry.push({ q, at: P.n + 4 });
+  else if (r.s === -1) P.retry.push({ q, at: P.n + 8 });   // 錯過的題目要連續對 2 次，等一下再考一次
+  $$('.opt').forEach(b => { const i = +b.dataset.i; b.disabled = true; if (want.has(i)) b.classList.add('right'); else if (P.sel.has(i)) b.classList.add('wrong'); });
+  const right = P.order.map((oi, i) => want.has(oi) ? i + 1 : 0).filter(Boolean).join('、');
+  $('#vd').innerHTML = ok
+    ? `<div class="verdict ok">✓ 答對了${r.s === 1 ? '' : `<small>這題之前做錯過，再對 ${2 - r.c} 次就從錯題本畢業。等一下會再出一次。</small>`}</div>`
+    : `<div class="verdict no">✗ 答錯了，正確答案是 ${right}<small>這題收進錯題本了，隔幾題會再考你一次，連續答對 2 次才算數。</small></div>`;
+  $('#pg').textContent = `這一輪答了 ${P.n} 題・答對 ${P.right}・還有 ${P.queue.length + P.retry.length} 題`;
+  const nx = $('#nx'); nx.textContent = '下一題'; nx.disabled = false; nx.focus({ preventScroll: true });
+}
+function practiceDone() {
+  $('#view').innerHTML = `<div class="card"><h2>這一輪做完了 👏</h2><p>答了 ${P.n} 題，答對 ${P.right} 題。</p><div class="row"><a class="btn primary" href="#home">回首頁看進度</a><button class="btn" id="again" type="button">再來一輪</button></div></div>`;
+  $('#again').onclick = () => practice({ scope: P.scope });
+}
+function wrongs() { return practice({ scope: 'wrong' }); }
+/* ========== 模擬考 ========== */
+let M = null, timerT = 0;
+const stopTimer = () => { clearInterval(timerT); timerT = 0; };
+function take(arr, n) { return shuffle(arr).slice(0, Math.max(0, n)); }
+/** 依工作項目題數比例抽題 */
+function proportional(pool, n) {
+  const g = new Map(); for (const q of pool) { if (!g.has(q.wkey)) g.set(q.wkey, []); g.get(q.wkey).push(q); }
+  const tot = pool.length; let picked = [], rem = [];
+  for (const qs of g.values()) { const want = Math.floor(qs.length / tot * n); const s = shuffle(qs); picked.push(...s.slice(0, want)); rem.push(...s.slice(want)); }
+  picked.push(...take(rem, n - picked.length)); return shuffle(picked).slice(0, n);
+}
+async function mock(p) {
+  const job = jobOf(S.job), all = await questionsOf(job), high = /甲|乙/.test(job.lv), v = $('#view');
+  if (!p.go) {
+    v.innerHTML = `<h1>模擬考</h1><div class="card"><p>${high
+      ? '照甲、乙級的考法：<b>單選 60 題（每題 1 分）＋複選 20 題（每題 2 分，全對才給分）</b>。單選裡有 16 題是共同科目（四科各 4 題）。'
+      : '照丙級、單一級的考法：<b>單選 80 題，每題 1.25 分</b>，其中 16 題是共同科目（四科各 4 題）。'}</p>
+      <p>考試時間 100 分鐘，<b>60 分及格</b>。專業題依各工作項目的題數比例抽題（實際配分以技檢中心公告的檢定規範為準）。做錯的題目會自動收進錯題本。</p>
+      <button class="btn seal wide" id="start" type="button">開始考試</button></div>`;
+    $('#start').onclick = () => go('mock?go=1'); return;
+  }
+  const com = all.filter(q => q.com), own = all.filter(q => !q.com);
+  const comPick = []; for (const b of job.com) comPick.push(...take(com.filter(q => q.bank === b && q.ans.length === 1), 4));
+  let list;
+  if (high) {
+    const multi = proportional(own.filter(q => q.ans.length > 1), 20);
+    const single = proportional(own.filter(q => q.ans.length === 1), 60 - comPick.length + (20 - multi.length));
+    list = [...shuffle([...single, ...comPick]), ...multi].map(q => ({ q, pt: q.ans.length > 1 ? 2 : 1 }));
+  } else {
+    const single = proportional(own.filter(q => q.ans.length === 1), 80 - comPick.length);
+    list = shuffle([...single, ...comPick]).map(q => ({ q, pt: 1.25 }));
+  }
+  M = { job: job.id, list: list.map(x => ({ ...x, order: orderOf(x.q), sel: new Set() })), i: 0, end: Date.now() + 100 * 60e3 };
+  drawMock();
+  timerT = setInterval(() => { const left = M.end - Date.now(); const t = $('#tm'); if (t) t.textContent = fmt(left); if (left <= 0) { stopTimer(); submitMock(true); } }, 1000);
+}
+const fmt = ms => { ms = Math.max(0, ms); const m = Math.floor(ms / 60e3), s = Math.floor(ms % 60e3 / 1000); return `${m}:${String(s).padStart(2, '0')}`; };
+function drawMock() {
+  const x = M.list[M.i], q = x.q, multi = q.ans.length > 1, v = $('#view'), n = M.list.length, answered = M.list.filter(y => y.sel.size).length;
+  v.innerHTML = `<div class="card"><div class="qhead"><span>模擬考・第 ${M.i + 1} / ${n} 題</span><span>${multi ? '<span class="qtag m">複選</span> ' : ''}${x.pt} 分</span></div>
+    <div class="stem">${esc(q.q)}</div>
+    <div class="opts">${x.order.map((oi, i) => `<button type="button" class="opt${x.sel.has(oi) ? ' sel' : ''}" data-i="${oi}"><span class="k">${i + 1}</span><span>${esc(q.o[oi])}</span></button>`).join('')}</div></div>
+    <details class="card"><summary class="small">題目一覽（已作答 ${answered}/${n}）</summary><div class="navgrid">${M.list.map((y, i) => `<button type="button" data-n="${i}" class="${y.sel.size ? 'done' : ''}${i === M.i ? ' cur' : ''}">${i + 1}</button>`).join('')}</div></details>
+    <div class="dock"><div class="in"><span class="prog">剩下 <span class="timer" id="tm">${fmt(M.end - Date.now())}</span><br>已作答 ${answered}/${n}</span>
+      <button type="button" class="btn" id="pv"${M.i ? '' : ' disabled'}>上一題</button>
+      ${M.i < n - 1 ? '<button type="button" class="btn primary" id="nx">下一題</button>' : '<button type="button" class="btn seal" id="sb">交卷</button>'}</div></div>`;
+  $$('.opt', v).forEach(b => b.onclick = () => {
+    const i = +b.dataset.i;
+    if (multi) { x.sel.has(i) ? x.sel.delete(i) : x.sel.add(i); b.classList.toggle('sel'); }
+    else { x.sel = new Set([i]); $$('.opt', v).forEach(o => o.classList.toggle('sel', +o.dataset.i === i)); if (M.i < n - 1) setTimeout(() => { M.i++; drawMock(); }, 180); else drawMock(); }
+  });
+  $('#pv').onclick = () => { M.i--; drawMock(); };
+  $('#nx') && ($('#nx').onclick = () => { M.i++; drawMock(); });
+  $('#sb') && ($('#sb').onclick = () => { const un = n - M.list.filter(y => y.sel.size).length; if (!un || confirmSubmit(un)) submitMock(); });
+  $$('[data-n]', v).forEach(b => b.onclick = () => { M.i = +b.dataset.n; drawMock(); });
+}
+function confirmSubmit(un) { return window.confirm(`還有 ${un} 題沒作答，確定要交卷嗎？`); }
+function submitMock(timeup) {
+  stopTimer();
+  let score = 0, right = 0;
+  for (const x of M.list) { const want = new Set([...x.q.ans].map(c => +c - 1)); x.ok = want.size === x.sel.size && [...want].every(i => x.sel.has(i)); if (x.ok) { score += x.pt; right++; } record(x.q.k, x.ok); }
+  score = Math.round(score * 100) / 100;
+  S.mocks.push({ job: M.job, t: Date.now(), score, right, n: M.list.length }); S.mocks = S.mocks.slice(-50); save();
+  M.done = { score, right, timeup }; go('result');
+}
+function result() {
+  if (!M?.done) return go('home');
+  const { score, right, timeup } = M.done, v = $('#view'), wrong = M.list.filter(x => !x.ok);
+  const comR = M.list.filter(x => x.q.com && x.ok).length, comN = M.list.filter(x => x.q.com).length;
+  v.innerHTML = `<div class="card" style="text-align:center">${timeup ? '<p class="muted">時間到，自動交卷。</p>' : ''}
+    <div class="score ${score >= 60 ? 'pass' : 'fail'}">${score} 分</div><p><b>${score >= 60 ? '及格 🎉' : '還沒及格，再加油'}</b>・答對 ${right}/${M.list.length} 題・共同科目 ${comR}/${comN}</p>
+    <div class="row" style="justify-content:center"><a class="btn primary" href="#wrongs">練錯題本</a><a class="btn" href="#mock">再考一次</a><a class="btn" href="#home">回首頁</a></div></div>
+    ${wrong.length ? `<div class="card"><h2>做錯的 ${wrong.length} 題（已收進錯題本）</h2>${wrong.map(x => {
+      const want = new Set([...x.q.ans].map(c => +c - 1));
+      return `<div style="border-top:1px dotted var(--line);padding:10px 0"><div class="small muted">${esc(x.q.wn)}・原第 ${x.q.no} 題</div><div>${esc(x.q.q)}</div>
+        <div class="small" style="margin-top:4px">${x.order.map((oi, i) => `<div style="color:${want.has(oi) ? 'var(--ok)' : x.sel.has(oi) ? 'var(--bad)' : 'inherit'}">${want.has(oi) ? '✓' : x.sel.has(oi) ? '✗' : '・'} ${i + 1}. ${esc(x.q.o[oi])}</div>`).join('')}</div></div>`;
+    }).join('')}</div>` : ''}`;
+}
+/* ========== 關於 ========== */
+function about() {
+  $('#view').innerHTML = `<h1>關於白紙技檢</h1><div class="card">
+    <p>學科題庫是公開的，考的就是題庫裡的題目。所以準備方法很單純：<b>把每一題都做到對</b>。</p>
+    <p>・選項每次都重新排列，背「答案是 3」沒有用，要真的認得答案。<br>・做錯的題目自動收進錯題本，隔幾題就再考一次，<b>連續答對 2 次</b>才畢業。<br>・模擬考照實際配分，60 分及格。<br>・紀錄存在這台裝置的瀏覽器裡，不用註冊。</p>
+    <p class="small muted">題目與答案來自${esc(IDX?.source || '勞動部勞動力發展署技能檢定中心「學科測試參考資料」')}（更新於 ${esc(IDX?.updated || '')}）。技檢中心說明：學科參考資料僅供參考，不得做為測試試題或答案之依據。附圖的題目暫未收錄。</p></div>${foot()}`;
+}
+const foot = () => `<div class="foot">白紙技檢是「白紙系列」的一員：<a href="https://keigo733-nn.github.io/">白紙書房・白紙六法・白紙手邊 →</a><br>
+  題庫來源：技能檢定中心學科測試參考資料${IDX ? `（${esc(IDX.updated)} 下載）` : ''}・<a href="#about">關於白紙技檢</a><br>
+  by <a href="https://www.youtube.com/@YellowDebug" target="_blank" rel="noopener">Yellow思考路徑</a>。覺得有用，歡迎<a href="https://www.youtube.com/@YellowDebug?sub_confirmation=1" target="_blank" rel="noopener">訂閱</a>或用「超級感謝」支持。</div>`;
+route();
+</script>
+</body>
+</html>
