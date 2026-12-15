@@ -236,6 +236,7 @@ function record(k, ok) {
   r.t = Date.now(); S.st[k] = r; save(); return r;
 }
 const isDone = k => S.st[k]?.s === 1, isWrong = k => S.st[k]?.s === -1;
+const isMulti = q => q.ans.length > 1, isPic = q => !!(q.figs || q.whole);   // 專練：複選題、有附圖或整題是圖的題目
 /* 選項打亂：選項裡有「以上皆是」「①②」這類指涉位置的字，就不打亂 */
 const NOSHUF = /以上|皆是|皆非|皆正確|皆錯誤|均是|均非|前述|上述|[①②③④]|選項/;
 function shuffle(a) { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; }
@@ -315,8 +316,11 @@ async function home() {
     <div class="actions">
       <button type="button" class="act main" data-go="practice"><b>▶ 繼續練</b><span>${seen ? '從還沒做對的題目接著練，選項每次都會重新排列' : '從第一題開始，選項每次都會重新排列，不能靠背位置'}</span></button>
       <button type="button" class="act" data-go="wrongs"><b>錯題本 ${wrong ? `<span style="color:var(--bad)">${wrong}</span>` : ''}</b><span>做錯的自動收在這裡，連續對 2 次才畢業</span></button>
-      <button type="button" class="act" data-go="mock"><b>模擬考</b><span>${/甲|乙/.test(job.lv) ? '單選 60＋複選 20' : '單選 80 題'}，60 分及格</span></button>
+      <button type="button" class="act" data-go="mock">${(() => { const sv = savedMock(job.id); return sv ? `<b>模擬考・考到一半</b><span>${sv.end > Date.now() ? `剩 ${fmt(sv.end - Date.now())}，已作答 ${sv.list.filter(y => y.sel.length).length}/${sv.list.length}，點這裡接著考` : '時間到了，點這裡看成績'}</span>` : `<b>模擬考</b><span>${/甲|乙/.test(job.lv) ? '單選 60＋複選 20' : '單選 80 題'}，60 分及格</span>`; })()}</button>
     </div>
+    ${(() => { const kinds = [['multi', '複選題', isMulti, /甲|乙/.test(job.lv) ? '甲乙級一題 2 分，要全對才給分' : ''], ['pic', '圖片題', isPic, '看圖作答的題目']]
+      .map(([k, nm, f, tip]) => { const g = qs.filter(f); return g.length ? { k, nm, tip, n: g.length, d: g.filter(q => isDone(q.k)).length } : null; }).filter(Boolean);
+      return kinds.length ? `<div class="card"><h2>專練</h2><p class="muted small">只練某一種題目，做法和「繼續練」一樣。</p><ul class="wis">${kinds.map(x => `<li><button type="button" data-go="practice?scope=${x.k}">只練${x.nm}</button><span class="bar"><i style="width:${x.d / x.n * 100}%"></i></span><span class="n">${x.d}/${x.n}</span></li>`).join('')}</ul>${kinds.some(x => x.tip) ? `<p class="muted small" style="margin:6px 0 0">${kinds.filter(x => x.tip).map(x => `${x.nm}：${x.tip}`).join('。')}。</p>` : ''}</div>` : ''; })()}
     ${last.length ? `<div class="card"><h2>最近的模擬考</h2>${last.map(m => `<div class="row small"><b class="${m.score >= 60 ? 'pass' : 'fail'}">${m.score} 分</b><span class="muted">${new Date(m.t).toLocaleString('zh-TW', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' })}・答對 ${m.right}/${m.n}</span></div>`).join('')}</div>` : ''}
     <div class="card"><h2>專業科目・依工作項目</h2><p class="muted small">點工作項目，只練這一項。</p><ul class="wis">${own.map(wi).join('')}</ul></div>
     <div class="card"><h2>共同科目</h2><p class="muted small">每個職類都要考，每一科固定抽 4 題，合計 16 題（約佔 16～20 分）。四科共 400 題，先練熟最划算。</p><ul class="wis">${com.map(wi).join('')}</ul>
@@ -331,8 +335,8 @@ async function home() {
 let P = null;
 async function practice(p) {
   const job = jobOf(S.job), all = await questionsOf(job), scope = p.scope || '';
-  let pool = all.filter(q => scope === 'com' ? q.com : scope === 'wrong' ? isWrong(q.k) : scope ? q.wkey === scope : true);
-  const label = scope === 'com' ? '共同科目' : scope === 'wrong' ? '錯題本' : scope ? (pool[0]?.wn || '') : '全部題目';
+  let pool = all.filter(q => scope === 'com' ? q.com : scope === 'wrong' ? isWrong(q.k) : scope === 'multi' ? isMulti(q) : scope === 'pic' ? isPic(q) : scope ? q.wkey === scope : true);
+  const label = scope === 'com' ? '共同科目' : scope === 'wrong' ? '錯題本' : scope === 'multi' ? '複選題' : scope === 'pic' ? '圖片題' : scope ? (pool[0]?.wn || '') : '全部題目';
   // 順序：做錯還沒補回來的 → 沒做過的 → 做過但沒做對的；已做對的不出（全部做對了才從頭複習）
   let todo = pool.filter(q => !isDone(q.k));
   const review = !todo.length;
@@ -391,6 +395,12 @@ function practiceDone() {
 function wrongs() { return practice({ scope: 'wrong' }); }
 /* ========== 模擬考 ========== */
 let M = null, timerT = 0;
+/* 考到一半的模擬考存在這台手機（不同步）：時間照算，跟真的考試一樣 */
+const MK = 'bzjj:mock';
+function saveMock() { if (!M || M.done) return; try { localStorage.setItem(MK, JSON.stringify({ job: M.job, i: M.i, end: M.end, list: M.list.map(x => ({ k: x.q.k, pt: x.pt, order: x.order, sel: [...x.sel] })) })); } catch (e) {} }
+function savedMock(job) { try { const s = JSON.parse(localStorage.getItem(MK) || 'null'); return s && s.job === job && Array.isArray(s.list) ? s : null; } catch (e) { return null; } }
+const dropMock = () => { try { localStorage.removeItem(MK); } catch (e) {} };
+function runTimer() { stopTimer(); timerT = setInterval(() => { const left = M.end - Date.now(); const t = $('#tm'); if (t) t.textContent = fmt(left); if (left <= 0) { stopTimer(); submitMock(true); } }, 1000); }
 const stopTimer = () => { clearInterval(timerT); timerT = 0; };
 function take(arr, n) { return shuffle(arr).slice(0, Math.max(0, n)); }
 /** 依工作項目題數比例抽題 */
@@ -402,6 +412,22 @@ function proportional(pool, n) {
 }
 async function mock(p) {
   const job = jobOf(S.job), all = await questionsOf(job), high = /甲|乙/.test(job.lv), v = $('#view');
+  const sv = !p.go && savedMock(job.id);
+  if (sv) {
+    const byK = new Map(all.map(q => [q.k, q])), list = sv.list.map(x => byK.has(x.k) ? { q: byK.get(x.k), pt: x.pt, order: x.order, sel: new Set(x.sel) } : null);
+    if (list.some(x => !x)) dropMock();   // 題庫換版、對不上了：放掉這份
+    else {
+      M = { job: job.id, list, i: Math.min(sv.i || 0, list.length - 1), end: sv.end };
+      if (sv.end <= Date.now()) { submitMock(true); return; }   // 離開的時候時間就用完了：照真的考試，直接交卷
+      const done = list.filter(y => y.sel.size).length;
+      v.innerHTML = `<h1>模擬考</h1><div class="card"><h2>你有一份考到一半的模擬考</h2>
+        <p>已作答 <b>${done}/${list.length}</b> 題，還剩 <b>${fmt(sv.end - Date.now())}</b>。離開的這段時間也照樣計時，跟真的考試一樣。</p>
+        <div class="row"><button class="btn seal" id="goon" type="button">接著考</button><button class="btn" id="drop" type="button">放棄，重新考一份</button></div></div>`;
+      $('#goon').onclick = () => { drawMock(); runTimer(); };
+      $('#drop').onclick = () => { if (!$('#drop').dataset.sure) { $('#drop').dataset.sure = 1; $('#drop').textContent = '再按一次，放棄這份'; return; } dropMock(); M = null; route(); };
+      return;
+    }
+  }
   if (!p.go) {
     v.innerHTML = `<h1>模擬考</h1><div class="card"><p>${high
       ? '照甲、乙級的考法：<b>單選 60 題（每題 1 分）＋複選 20 題（每題 2 分，全對才給分）</b>。單選裡有 16 題是共同科目（四科各 4 題）。'
@@ -410,7 +436,7 @@ async function mock(p) {
         : '<br>這個職類 116 年起還要考<b>機工相關職類共用題 16 題</b>（共 20 分），也照比例放進來了。') : ''}</p>
       <p>考試時間 100 分鐘，<b>60 分及格</b>。專業題依各工作項目的題數比例抽題（實際配分以技檢中心公告的檢定規範為準）。做錯的題目會自動收進錯題本。</p>
       <button class="btn seal wide" id="start" type="button">開始考試</button></div>`;
-    $('#start').onclick = () => go('mock?go=1'); return;
+    $('#start').onclick = () => { dropMock(); go('mock?go=1'); }; return;
   }
   const com = all.filter(q => q.com), mg = all.filter(q => !q.com && isMG(q.bank)), own = all.filter(q => !q.com && !isMG(q.bank));
   const comPick = []; for (const b of job.com) comPick.push(...take(com.filter(q => q.bank === b && q.ans.length === 1), 4));
@@ -426,11 +452,12 @@ async function mock(p) {
     list = shuffle([...single, ...mgS, ...comPick]).map(q => ({ q, pt: 1.25 }));
   }
   M = { job: job.id, list: list.map(x => ({ ...x, order: orderOf(x.q), sel: new Set() })), i: 0, end: Date.now() + 100 * 60e3 };
-  drawMock();
-  timerT = setInterval(() => { const left = M.end - Date.now(); const t = $('#tm'); if (t) t.textContent = fmt(left); if (left <= 0) { stopTimer(); submitMock(true); } }, 1000);
+  drawMock(); runTimer();
+  history.replaceState(null, '', '#mock');   // 重新整理時回到「接著考」，不會又開一份新的
 }
 const fmt = ms => { ms = Math.max(0, ms); const m = Math.floor(ms / 60e3), s = Math.floor(ms % 60e3 / 1000); return `${m}:${String(s).padStart(2, '0')}`; };
 function drawMock() {
+  saveMock();
   const x = M.list[M.i], q = x.q, multi = q.ans.length > 1, v = $('#view'), n = M.list.length, answered = M.list.filter(y => y.sel.size).length;
   v.innerHTML = `<div class="card"><div class="qhead"><span>模擬考・第 ${M.i + 1} / ${n} 題</span><span>${multi ? '<span class="qtag m">複選</span> ' : ''}${x.pt} 分</span></div>
     ${stemHtml(q)}
@@ -441,8 +468,8 @@ function drawMock() {
       ${M.i < n - 1 ? '<button type="button" class="btn primary" id="nx">下一題</button>' : '<button type="button" class="btn seal" id="sb">交卷</button>'}</div></div>`;
   $$('.opt', v).forEach(b => b.onclick = () => {
     const i = +b.dataset.i;
-    if (multi) { x.sel.has(i) ? x.sel.delete(i) : x.sel.add(i); b.classList.toggle('sel'); }
-    else { x.sel = new Set([i]); $$('.opt', v).forEach(o => o.classList.toggle('sel', +o.dataset.i === i)); if (M.i < n - 1) setTimeout(() => { M.i++; drawMock(); }, 180); else drawMock(); }
+    if (multi) { x.sel.has(i) ? x.sel.delete(i) : x.sel.add(i); b.classList.toggle('sel'); saveMock(); }
+    else { x.sel = new Set([i]); saveMock(); $$('.opt', v).forEach(o => o.classList.toggle('sel', +o.dataset.i === i)); if (M.i < n - 1) setTimeout(() => { M.i++; drawMock(); }, 180); else drawMock(); }
   });
   $('#pv').onclick = () => { M.i--; drawMock(); };
   $('#nx') && ($('#nx').onclick = () => { M.i++; drawMock(); });
@@ -451,7 +478,7 @@ function drawMock() {
 }
 function confirmSubmit(un) { return window.confirm(`還有 ${un} 題沒作答，確定要交卷嗎？`); }
 function submitMock(timeup) {
-  stopTimer();
+  stopTimer(); dropMock();
   let score = 0, right = 0;
   for (const x of M.list) { const want = new Set([...x.q.ans].map(c => +c - 1)); x.ok = want.size === x.sel.size && [...want].every(i => x.sel.has(i)); if (x.ok) { score += x.pt; right++; } record(x.q.k, x.ok); }
   score = Math.round(score * 100) / 100;
