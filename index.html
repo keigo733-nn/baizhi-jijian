@@ -110,6 +110,11 @@ body{background-image:var(--bg-img,none);background-repeat:no-repeat;background-
 :root[data-skin="xmas"]{--paper:#F7F3EC;--card:#FFFDF9;--field:#FFFFFF;--ink:#1F2A22;--sub:#5E6A60;--line:#E5DCCB;--blue:#1F6B45;--blue-soft:#E0EEE4;--seal:#C62D3A;--seal-soft:#F9E0E1;--done:#B3B0A6;--kb:#ECE4D6;--ksp:#E0D6C4}
 :root[data-skin="xmas"] body{background-image:radial-gradient(circle,rgba(31,107,69,.10) 0 1.6px,transparent 2.2px),radial-gradient(circle,rgba(198,45,58,.09) 0 1.4px,transparent 2px),linear-gradient(180deg,#E2EEE5 0,rgba(247,243,236,0) 420px);background-size:44px 44px,44px 44px,100% 420px;background-position:0 0,22px 22px,0 0;background-repeat:repeat,repeat,no-repeat;background-attachment:scroll}
 :root[data-skin="xmas"] body::before{content:"";position:fixed;top:0;left:0;right:0;height:4px;z-index:50;pointer-events:none;background:repeating-linear-gradient(90deg,#C62D3A 0 16px,#FFFDF9 16px 22px,#1F6B45 22px 38px,#FFFDF9 38px 44px,#C9A24A 44px 52px,#FFFDF9 52px 58px)}
+/* 新春書齋：紅紙春聯、金色點綴（農曆新年期間自動換上，平常一樣可以選） */
+:root[data-skin="cny"]{--paper:#FBF2E6;--card:#FFFBF5;--field:#FFFFFF;--ink:#2A1C17;--sub:#73605A;--line:#EED8C3;--blue:#B3262D;--blue-soft:#F9E2DD;--seal:#9A6A0C;--seal-soft:#F8EBCB;--done:#BFAE9F;--kb:#F3E3D3;--ksp:#E8D2BE}
+:root[data-skin="cny"] body{background-image:radial-gradient(circle,rgba(212,167,44,.17) 0 1.7px,transparent 2.3px),radial-gradient(circle,rgba(179,38,45,.08) 0 1.4px,transparent 2px),linear-gradient(180deg,#F8DCCF 0,rgba(251,242,230,0) 420px);background-size:48px 48px,48px 48px,100% 420px;background-position:0 0,24px 24px,0 0;background-repeat:repeat,repeat,no-repeat;background-attachment:scroll}
+:root[data-skin="cny"] body::before{content:"";position:fixed;top:0;left:0;right:0;height:4px;z-index:50;pointer-events:none;background:repeating-linear-gradient(90deg,#B3262D 0 22px,#E3B341 22px 26px,#B3262D 26px 30px,#E3B341 30px 34px)}
+.sk-holi{background:var(--seal-soft);color:var(--ink)!important;border-radius:8px;padding:6px 9px}
 /* 暗色（夜讀館）時，幾個原本寫死淺黃底的提示框 */
 :root[data-skin="night"] .result.meh,:root[data-skin="night"] .warn{background:#3D2C16;border-color:#7A5A2A}
 :root[data-skin="night"] .zhint{background:#3D2C16;color:#F2C77A}
@@ -131,12 +136,51 @@ body{background-image:var(--bg-img,none);background-repeat:no-repeat;background-
 .skin .sw{height:36px;border-radius:7px;position:relative;overflow:hidden;border:1px solid rgba(0,0,0,.06)}
 .skin .sw i{position:absolute;bottom:7px;height:10px;border-radius:3px}
 .skin b{font-size:.86rem}.skin small{font-size:.7rem;color:var(--sub);line-height:1.35}
-@media print{.sk-btn,.skpop{display:none}:root[data-skin="xmas"] body::before{display:none}}
+@media print{.sk-btn,.skpop{display:none}:root[data-skin="xmas"] body::before,:root[data-skin="cny"] body::before{display:none}}
 .top .job:not([hidden])~.sk-btn{margin-left:8px}
 </style>
 <script>window.goatcounter={path:"白紙技檢"}</script>
 <script data-goatcounter="https://keigo733.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
-<script>try{var k=localStorage.getItem("skin");if(k==="auto"){var h=new Date().getHours();k=h>=6&&h<18?"morning":"night"}if(["night","kraft","ink","matcha","xmas"].indexOf(k)>=0)document.documentElement.dataset.skin=k}catch(e){}</script>
+<script>
+/* 白紙系列節日主題：聖誕 12/1–12/26、農曆新年從除夕前一週到元宵，期間自動換成節日風格。期間內自己選了別的風格就照他的，過了期間回到原本的風格 */
+window.BZ_HOLI = window.BZ_HOLI || (function () {
+  var CNY = { 2025: 129, 2026: 217, 2027: 206, 2028: 126, 2029: 213, 2030: 203, 2031: 123, 2032: 211, 2033: 131, 2034: 219, 2035: 208, 2036: 128, 2037: 215, 2038: 204, 2039: 124, 2040: 212, 2041: 201, 2042: 122, 2043: 210, 2044: 130, 2045: 217, 2046: 206, 2047: 126, 2048: 214, 2049: 202, 2050: 123 };   // 農曆正月初一（香港天文台、中央氣象署曆表）
+  var SK = 'skin-holiday-skip', memo = {};
+  function cny(y) {   // 這一年的正月初一；表外的年份用瀏覽器內建農曆推算
+    if (y in memo) return memo[y];
+    var v = CNY[y], r = null;
+    if (v) r = new Date(y, Math.floor(v / 100) - 1, v % 100);
+    else try {
+      var f = new Intl.DateTimeFormat('en-u-ca-chinese', { timeZone: 'Asia/Taipei', month: 'numeric', day: 'numeric' });
+      for (var i = 0; i < 35 && !r; i++) {
+        var d = new Date(y, 0, 19 + i, 12), p = f.formatToParts(d), m = '', dd = '';
+        for (var j = 0; j < p.length; j++) { if (p[j].type === 'month') m = p[j].value; if (p[j].type === 'day') dd = p[j].value; }
+        if (m === '1' && dd === '1') r = new Date(y, 0, 19 + i);
+      }
+    } catch (e) {}
+    return (memo[y] = r);
+  }
+  var md = function (d) { return (d.getMonth() + 1) + '/' + d.getDate(); };
+  function info(now) {   // 現在是不是節日期間
+    var d = now || new Date(), y = d.getFullYear(), t = new Date(y, d.getMonth(), d.getDate()).getTime();
+    if (d.getMonth() === 11 && d.getDate() <= 26) return { id: 'xmas-' + y, skin: 'xmas', name: '聖誕', theme: '聖誕小屋', icon: '🎄', from: '12/1', to: '12/26' };
+    var c = cny(y);
+    if (c) {
+      var s = new Date(y, c.getMonth(), c.getDate() - 8), e = new Date(y, c.getMonth(), c.getDate() + 14);
+      if (t >= s.getTime() && t <= e.getTime()) return { id: 'cny-' + y, skin: 'cny', name: '新年', theme: '新春書齋', icon: '🧧', from: md(s), to: md(e) };
+    }
+    return null;
+  }
+  function active(now) { var h = info(now); try { if (h && localStorage.getItem(SK) === h.id) return null; } catch (e) {} return h; }
+  function picked(k) {   // 他自己點了一個風格：節日期間選節日風格只是「照節日走」，不存成他的風格；選別的就這次節日先不換
+    var h = info(); if (!h) return true;
+    try { if (k === h.skin) { localStorage.removeItem(SK); return false; } localStorage.setItem(SK, h.id); } catch (e) {}
+    return true;
+  }
+  function note() { var h = info(); return h ? h.icon + ' ' + h.name + '期間（' + h.from + '–' + h.to + '）會自動換成「' + h.theme + '」；想用別的直接選，過了期間就回到你原本的風格。' : ''; }
+  return { info: info, active: active, picked: picked, note: note, cny: cny, key: SK };
+})();
+try{var hh=BZ_HOLI.active(),k=hh?hh.skin:localStorage.getItem("skin");if(k==="auto"){var h=new Date().getHours();k=h>=6&&h<18?"morning":"night"}if(["night","kraft","ink","matcha","xmas","cny"].indexOf(k)>=0)document.documentElement.dataset.skin=k}catch(e){}</script>
 </head>
 <body>
 <header class="top"><div class="in">
@@ -429,14 +473,20 @@ route();
     { id: 'kraft', name: '牛皮紙書房', desc: '牛皮紙、鋼筆墨與舊書香', sw: ['#E8DAC0', '#3F5E52', '#B8925F', '#A8432F'] },
     { id: 'ink', name: '墨白極簡', desc: '黑白分明，只留一抹朱紅', sw: ['#F6F6F3', '#1A1A1A', '#D8D8D4', '#C8102E'] },
     { id: 'matcha', name: '抹茶和室', desc: '和紙米白、抹茶綠與朱紅印', sw: ['#F2F0E4', '#5E7D3E', '#C9B48A', '#C0533A'] },
-    { id: 'xmas', name: '聖誕小屋', desc: '雪白、松綠、聖誕紅與金色燈串', sw: ['#F7F3EC', '#1F6B45', '#C9A24A', '#C62D3A'] }
+    { id: 'xmas', name: '聖誕小屋', desc: '雪白、松綠、聖誕紅與金色燈串', sw: ['#F7F3EC', '#1F6B45', '#C9A24A', '#C62D3A'] },
+    { id: 'cny', name: '新春書齋', desc: '紅紙春聯、金色點綴的新年喜氣', sw: ['#FBF2E6', '#B3262D', '#D4A72C', '#2A1C17'] }
   ];
-  var TC = { night: '#14110D', kraft: '#3F5E52', ink: '#1A1A1A', matcha: '#5E7D3E', xmas: '#1F6B45' };
+  var TC = { night: '#14110D', kraft: '#3F5E52', ink: '#1A1A1A', matcha: '#5E7D3E', xmas: '#1F6B45', cny: '#B3262D' };
   var K = 'skin', P = 'skin-before-xmas', r = document.documentElement, btn = document.getElementById('skBtn'), pop = document.getElementById('skPop'),
       meta = document.querySelector('meta[name=theme-color]'), m0 = meta && meta.content;
   function get() { try { var k = localStorage.getItem(K); return SKINS.some(function (x) { return x.id === k; }) ? k : 'morning'; } catch (e) { return 'morning'; } }
+  try {   // 之前在首頁按 🎄 換成聖誕的，現在聖誕期間會自動換，先把原本的風格放回去，過了期間才會回到它
+    var hx = BZ_HOLI.info();
+    if (hx && hx.skin === 'xmas' && localStorage.getItem(K) === 'xmas' && localStorage.getItem(P)) { var pv = localStorage.getItem(P); if (pv === 'morning') localStorage.removeItem(K); else localStorage.setItem(K, pv); localStorage.removeItem(P); }
+  } catch (e) {}
   function apply() {
-    var s = get(), h = new Date().getHours(), k = s === 'auto' ? (h >= 6 && h < 18 ? 'morning' : 'night') : s;
+    var hh = BZ_HOLI.active(), s = hh ? hh.skin : get(), h = new Date().getHours(), k = s === 'auto' ? (h >= 6 && h < 18 ? 'morning' : 'night') : s;
+    var hn = pop && pop.querySelector('.sk-holi'); if (hn) { hn.textContent = BZ_HOLI.note(); hn.hidden = !hn.textContent; }
     if (k === 'morning') delete r.dataset.skin; else r.dataset.skin = k;
     if (meta) meta.content = TC[k] || m0;
     if (pop) pop.querySelectorAll('.skin').forEach(function (b) { b.setAttribute('aria-checked', String(b.getAttribute('data-k') === s)); });
@@ -444,6 +494,7 @@ route();
   function set(k) {
     try {
       var cur = localStorage.getItem(K);
+      if (!BZ_HOLI.picked(k)) { apply(); return; }   // 節日期間點節日風格：照節日走，不改掉他原本的風格
       if (k === 'xmas' && cur && cur !== 'xmas') localStorage.setItem(P, cur); else localStorage.removeItem(P);  // 首頁的 🎄 開關關掉時會換回這個
       if (k === 'morning') localStorage.removeItem(K); else localStorage.setItem(K, k);
     } catch (e) {}
@@ -451,7 +502,7 @@ route();
   }
   function sw(c) { return '<span class="sw" style="background:' + c[0] + '"><i style="left:7px;width:38%;background:' + c[1] + '"></i><i style="left:calc(38% + 12px);width:22%;background:' + c[2] + '"></i><i style="right:7px;width:12%;background:' + c[3] + '"></i></span>'; }
   pop.innerHTML = '<div class="skpop-h"><b>配色</b><button type="button" class="skpop-x" aria-label="關閉">✕</button></div>' +
-    '<p>跟白紙六法的「風格」同一套，選了會記在這台裝置，六法也會跟著換。</p>' +
+    '<p>跟白紙六法的「風格」同一套，選了會記在這台裝置，六法也會跟著換。</p><p class="sk-holi" hidden></p>' +
     '<div class="skins" role="radiogroup" aria-label="配色">' + SKINS.map(function (x) {
       return '<button type="button" class="skin" role="radio" data-k="' + x.id + '" aria-checked="false">' + sw(x.sw) + '<b>' + x.name + '</b><small>' + x.desc + '</small></button>';
     }).join('') + '</div>';
@@ -468,7 +519,8 @@ route();
   };
   document.addEventListener('click', function () { if (!pop.hidden) open(false); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !pop.hidden) { open(false); btn.focus(); } }, true);
-  addEventListener('storage', function (e) { if (e.key === K) apply(); });
+  addEventListener('storage', function (e) { if (e.key === K || e.key === BZ_HOLI.key) apply(); });
+  setInterval(apply, 10 * 60 * 1000);   // 開著過夜也會照日期換
   apply();
 })();
 </script>
