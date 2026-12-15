@@ -119,6 +119,10 @@ body{background-image:var(--bg-img,none);background-repeat:no-repeat;background-
 :root[data-skin="night"] .result.meh,:root[data-skin="night"] .warn{background:#3D2C16;border-color:#7A5A2A}
 :root[data-skin="night"] .zhint{background:#3D2C16;color:#F2C77A}
 :root[data-skin="night"] .k.next{box-shadow:0 4px 10px rgba(242,166,64,.35)}
+/* LOGO 跟著風格變色：底色和線條用主色、小印記用印章色，白紙在暗色風格時改成米白（跟白紙六法一樣） */
+.lg-bg{fill:var(--blue)}.lg-line{stroke:var(--blue)}.lg-paper{fill:#fff}.lg-fold{fill:color-mix(in srgb,var(--blue) 25%,#fff)}.lg-seal{fill:var(--seal)}.lg-seal-s{stroke:var(--seal)}
+.lg-back{fill:color-mix(in srgb,var(--blue) 55%,#fff)}.lg-edge{stroke:var(--ink)}.lg-rule{stroke:color-mix(in srgb,var(--blue) 22%,#fff)}
+:root[data-skin="night"] .lg-paper{fill:#E9DDC6}:root[data-skin="night"] .lg-fold{fill:#B9AC93}:root[data-skin="night"] .lg-edge{stroke:#14110D}:root[data-skin="night"] .lg-rule{stroke:#B9AC93}
 /* 右上角的「配色」按鈕與選單 */
 .sk-btn{margin-left:auto;flex:none;display:inline-flex;align-items:center;gap:4px;border:1px solid var(--line);background:var(--card);color:var(--sub);border-radius:999px;padding:3px 11px;font:inherit;font-size:.8rem;line-height:1.6;cursor:pointer}
 .sk-btn:hover,.sk-btn[aria-expanded="true"]{border-color:var(--blue);color:var(--blue)}
@@ -184,7 +188,7 @@ try{var hh=BZ_HOLI.active(),k=hh?hh.skin:localStorage.getItem("skin");if(k==="au
 </head>
 <body>
 <header class="top"><div class="in">
-  <a class="brand" href="#home"><span class="blogo" aria-hidden="true"><svg width="28" height="28" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><rect width="40" height="40" rx="9" fill="#2F6FA8"/><path d="M9 7h12l6 6v18H9z" fill="#fff"/><path d="M21 7v6h6" fill="#C9DAEA"/><path d="M13 16h8M13 20h5" stroke="#2F6FA8" stroke-width="2" stroke-linecap="round" opacity=".8"/><circle cx="27" cy="27" r="7.5" fill="#E0592A"/><path d="M23.4 27.3l2.5 2.5 4.8-5.3" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>白紙技檢 <small>by Yellow</small></a>
+  <a class="brand" href="#home"><span class="blogo" aria-hidden="true"><svg width="28" height="28" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><rect width="40" height="40" rx="9" class="lg-bg"/><path d="M9 7h12l6 6v18H9z" class="lg-paper"/><path d="M21 7v6h6" class="lg-fold"/><path d="M13 16h8M13 20h5" class="lg-line" stroke-width="2" stroke-linecap="round" opacity=".8"/><circle cx="27" cy="27" r="7.5" class="lg-seal"/><path d="M23.4 27.3l2.5 2.5 4.8-5.3" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>白紙技檢 <small>by Yellow</small></a>
   <button class="job" id="jobBtn" type="button" hidden></button>
   <button class="sk-btn" id="skBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="skPop" title="換配色">🎨<span>配色</span></button>
 </div></header>
