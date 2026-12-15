@@ -99,6 +99,14 @@ input[type=search]{width:100%;font:inherit;padding:11px 14px;border:1px solid va
 .toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:var(--card);padding:8px 16px;border-radius:999px;font-size:.88rem;z-index:20;opacity:0;transition:.2s;pointer-events:none}
 .toast.on{opacity:1}
 .note{background:var(--blue-soft);border-radius:12px;padding:10px 14px;font-size:.88rem}
+/* 考試倒數 */
+.exin{font:inherit;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--field);color:var(--ink)}
+.exbar{display:flex;align-items:center;gap:10px;margin-top:10px}.exbar .bar{flex:1}.exam [hidden]{display:none!important}
+/* 手機、電腦同步 */
+.linkbtn{border:0;background:none;padding:0;font:inherit;color:var(--blue);text-decoration:underline;cursor:pointer}
+.sycode{font:600 1rem/1.4 ui-monospace,Menlo,monospace;letter-spacing:.06em;background:var(--blue-soft);padding:2px 8px;border-radius:6px}
+.syin{flex:1;min-width:13em;font:inherit;padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:var(--field);color:var(--ink);text-transform:uppercase}
+.syline{margin:18px 0 0}
 .hidden{display:none!important}
 
 /* ===== 配色：跟白紙六法「風格」同一套名字和顏色；記在這台裝置（localStorage 的 skin，六法也會跟著換） ===== */
@@ -204,7 +212,7 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': 
 const KEY = 'bzjj:v1';   // 題目的鍵：題庫檔:工作項目:題號（題號每個工作項目重新從 1 開始）
 let S = (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } })();
 S.st ||= {}; S.mocks ||= [];
-let saveT = 0; const save = () => { clearTimeout(saveT); saveT = setTimeout(() => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { toast('瀏覽器空間不足，紀錄沒有存到'); } }, 150); };
+let saveT = 0; const save = () => { clearTimeout(saveT); saveT = setTimeout(() => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { toast('瀏覽器空間不足，紀錄沒有存到'); } }, 150); dispatchEvent(new Event('bzjj-dirty')); };
 const toast = m => { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove('on'), 2200); };
 let IDX = null; const BANK = {};
 async function loadIndex() { if (!IDX) IDX = await fetch(DATA + 'index.json').then(r => { if (!r.ok) throw new Error('題庫目錄載入失敗'); return r.json(); }); return IDX; }
@@ -244,8 +252,9 @@ const stemHtml = q => q.whole ? figHtml(q) : `<div class="stem">${esc(q.q)}</div
 const optText = (q, oi) => q.whole ? `<b style="font-size:1.3rem">${'①②③④⑤⑥'[oi]}</b>` : esc(q.o[oi]);
 const orderOf = q => q.whole ? q.o.map((_, i) => i) : q.o.some(x => NOSHUF.test(x)) ? q.o.map((_, i) => i) : shuffle(q.o.map((_, i) => i));
 const LETTER = '①②③④⑤⑥';
+const isMG = b => b.startsWith('90001');   // 機工相關職類共用工作項目（銑床、車床、模具、機械加工）
 /* ========== 路由 ========== */
-const routes = { home, pick, practice, wrongs, mock, result, about };
+const routes = { home, pick, practice, wrongs, mock, result, about, sync };
 function go(h) { location.hash = h; }
 async function route() {
   const [name, qs] = location.hash.replace(/^#/, '').split('?');
@@ -253,7 +262,7 @@ async function route() {
   try { await loadIndex(); } catch (e) { $('#view').innerHTML = `<div class="card">題庫載入失敗：${esc(e.message)}。請檢查網路後重新整理。</div>`; return; }
   drawJobBtn();
   const fn = routes[name] || (S.job ? home : pick);
-  if (!S.job && fn !== pick && fn !== about) return pick();
+  if (!S.job && fn !== pick && fn !== about && fn !== sync) return pick();
   window.scrollTo(0, 0); stopTimer();
   await fn(p);
 }
@@ -265,7 +274,7 @@ function drawJobBtn() {
   b.onclick = () => go('pick');
 }
 /* ========== 選職類 ========== */
-async function pick() {
+async function pick(p) {
   const v = $('#view');
   const groups = new Map();
   for (const j of IDX.jobs) { const k = j.pid; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(j); }
@@ -273,15 +282,16 @@ async function pick() {
     <p class="muted">收錄技能檢定中心公告的全部學科題庫：${IDX.jobs.length} 個職類級別、${Object.values(IDX.banks).reduce((a, b) => a + b.n, 0).toLocaleString()} 題。共同科目（職業安全衛生、工作倫理與職業道德、環境保護、節能減碳）每個職類都會一起練到。</p>
     <input type="search" id="q" placeholder="搜尋職類，例如：電腦軟體應用、中餐、照顧服務員、堆高機" autocomplete="off">
     <div class="card" style="padding:4px 16px"><ul class="joblist" id="jl"></ul></div>
-    ${foot()}`;
+    ${syncLine()}${foot()}`;
   const draw = () => {
     const q = $('#q').value.trim().replace(/\s/g, '');
     const rows = [...groups.values()].filter(js => !q || js.some(j => (j.name + j.pid).replace(/\s/g, '').includes(q) || j.name.replace(/[─－]/g, '').includes(q)));
     $('#jl').innerHTML = rows.slice(0, q ? 200 : 400).map(js => `<li><span class="nm">${esc(js[0].name)}<small>${esc(js[0].pid)}</small></span>
       <span class="row">${js.map(j => `<button type="button" class="lvbtn" data-j="${j.id}">${esc(j.lv)} <span class="small">${j.n} 題</span></button>`).join('')}</span></li>`).join('') || '<li class="muted">找不到這個職類。</li>';
   };
+  if (p && p.q) $('#q').value = String(p.q).slice(0, 30);
   $('#q').oninput = draw; draw();
-  $('#jl').onclick = e => { const b = e.target.closest('[data-j]'); if (!b) return; S.job = b.dataset.j; save(); go('home'); };
+  $('#jl').onclick = e => { const b = e.target.closest('[data-j]'); if (!b) return; S.job = b.dataset.j; S.jobT = Date.now(); save(); go('home'); };
   if (!S.job) $('#q').focus();
 }
 /* ========== 首頁：進度 ========== */
@@ -301,6 +311,7 @@ async function home() {
     <div class="card big"><div class="ring" style="--p:${pct}"><div><b>${pct}%</b><span>做對了</span></div></div>
       <div><b style="font-size:1.1rem">${done.toLocaleString()} / ${qs.length.toLocaleString()} 題已經做對</b><br>
       <span class="muted small">${done === qs.length ? '全部做對了！去考一次模擬考吧。' : `還差 ${(qs.length - done).toLocaleString()} 題。${wrong ? `其中 <b style="color:var(--bad)">${wrong} 題做錯過還沒補回來</b>（要連續答對 2 次才算數）。` : ''}`}</span></div></div>
+    ${examCard(job, qs)}
     <div class="actions">
       <button type="button" class="act main" data-go="practice"><b>▶ 繼續練</b><span>${seen ? '從還沒做對的題目接著練，選項每次都會重新排列' : '從第一題開始，選項每次都會重新排列，不能靠背位置'}</span></button>
       <button type="button" class="act" data-go="wrongs"><b>錯題本 ${wrong ? `<span style="color:var(--bad)">${wrong}</span>` : ''}</b><span>做錯的自動收在這裡，連續對 2 次才畢業</span></button>
@@ -311,9 +322,10 @@ async function home() {
     <div class="card"><h2>共同科目</h2><p class="muted small">每個職類都要考，每一科固定抽 4 題，合計 16 題（約佔 16～20 分）。四科共 400 題，先練熟最划算。</p><ul class="wis">${com.map(wi).join('')}</ul>
       <button type="button" class="btn" data-go="practice?scope=com" style="margin-top:8px">只練共同科目</button></div>
     ${skipped > 0 ? `<p class="note">這個職類有 ${skipped} 題解析不出來，暫時沒有收錄，考前請另外看<a href="https://owinform.wdasec.gov.tw/" target="_blank" rel="noopener">技檢中心的原始 PDF</a>。</p>` : ''}
-    ${foot()}`;
+    ${syncLine()}${foot()}`;
   $$('[data-go]', v).forEach(b => b.onclick = () => go(b.dataset.go));
   $$('[data-w]', v).forEach(b => b.onclick = () => go('practice?scope=' + encodeURIComponent(b.dataset.w)));
+  bindExam(job);
 }
 /* ========== 練習（練到每題都對） ========== */
 let P = null;
@@ -393,21 +405,25 @@ async function mock(p) {
   if (!p.go) {
     v.innerHTML = `<h1>模擬考</h1><div class="card"><p>${high
       ? '照甲、乙級的考法：<b>單選 60 題（每題 1 分）＋複選 20 題（每題 2 分，全對才給分）</b>。單選裡有 16 題是共同科目（四科各 4 題）。'
-      : '照丙級、單一級的考法：<b>單選 80 題，每題 1.25 分</b>，其中 16 題是共同科目（四科各 4 題）。'}</p>
+      : '照丙級、單一級的考法：<b>單選 80 題，每題 1.25 分</b>，其中 16 題是共同科目（四科各 4 題）。'}${job.own.some(isMG) ? (high
+        ? '<br>這個職類 116 年起還要考<b>機工相關職類共用題：單選 10 題＋複選 6 題</b>（共 22 分），也照比例放進來了。'
+        : '<br>這個職類 116 年起還要考<b>機工相關職類共用題 16 題</b>（共 20 分），也照比例放進來了。') : ''}</p>
       <p>考試時間 100 分鐘，<b>60 分及格</b>。專業題依各工作項目的題數比例抽題（實際配分以技檢中心公告的檢定規範為準）。做錯的題目會自動收進錯題本。</p>
       <button class="btn seal wide" id="start" type="button">開始考試</button></div>`;
     $('#start').onclick = () => go('mock?go=1'); return;
   }
-  const com = all.filter(q => q.com), own = all.filter(q => !q.com);
+  const com = all.filter(q => q.com), mg = all.filter(q => !q.com && isMG(q.bank)), own = all.filter(q => !q.com && !isMG(q.bank));
   const comPick = []; for (const b of job.com) comPick.push(...take(com.filter(q => q.bank === b && q.ans.length === 1), 4));
   let list;
   if (high) {
-    const multi = proportional(own.filter(q => q.ans.length > 1), 20);
-    const single = proportional(own.filter(q => q.ans.length === 1), 60 - comPick.length + (20 - multi.length));
-    list = [...shuffle([...single, ...comPick]), ...multi].map(q => ({ q, pt: q.ans.length > 1 ? 2 : 1 }));
+    const mgM = mg.length ? proportional(mg.filter(q => q.ans.length > 1), 6) : [], mgS = mg.length ? proportional(mg.filter(q => q.ans.length === 1), 10 + (6 - mgM.length)) : [];
+    const multi = proportional(own.filter(q => q.ans.length > 1), 20 - mgM.length);
+    const single = proportional(own.filter(q => q.ans.length === 1), 60 - comPick.length - mgS.length + (20 - mgM.length - multi.length));
+    list = [...shuffle([...single, ...mgS, ...comPick]), ...shuffle([...multi, ...mgM])].map(q => ({ q, pt: q.ans.length > 1 ? 2 : 1 }));
   } else {
-    const single = proportional(own.filter(q => q.ans.length === 1), 80 - comPick.length);
-    list = shuffle([...single, ...comPick]).map(q => ({ q, pt: 1.25 }));
+    const mgS = mg.length ? proportional(mg.filter(q => q.ans.length === 1), 16) : [];
+    const single = proportional(own.filter(q => q.ans.length === 1), 80 - comPick.length - mgS.length);
+    list = shuffle([...single, ...mgS, ...comPick]).map(q => ({ q, pt: 1.25 }));
   }
   M = { job: job.id, list: list.map(x => ({ ...x, order: orderOf(x.q), sel: new Set() })), i: 0, end: Date.now() + 100 * 60e3 };
   drawMock();
@@ -459,12 +475,262 @@ function result() {
 function about() {
   $('#view').innerHTML = `<h1>關於白紙技檢</h1><div class="card">
     <p>學科題庫是公開的，考的就是題庫裡的題目。所以準備方法很單純：<b>把每一題都做到對</b>。</p>
-    <p>・選項每次都重新排列，背「答案是 3」沒有用，要真的認得答案。<br>・做錯的題目自動收進錯題本，隔幾題就再考一次，<b>連續答對 2 次</b>才畢業。<br>・模擬考照實際配分，60 分及格。<br>・紀錄存在這台裝置的瀏覽器裡，不用註冊。</p>
+    <p>・選項每次都重新排列，背「答案是 3」沒有用，要真的認得答案。<br>・做錯的題目自動收進錯題本，隔幾題就再考一次，<b>連續答對 2 次</b>才畢業。<br>・模擬考照實際配分，60 分及格。<br>・紀錄存在這台裝置的瀏覽器裡，不用註冊。想在手機和電腦之間接著練，可以開「<a href="#sync">手機、電腦同步</a>」。</p>
     <p class="small muted">題目與答案來自${esc(IDX?.source || '勞動部勞動力發展署技能檢定中心「學科測試參考資料」')}（更新於 ${esc(IDX?.updated || '')}）。技檢中心說明：學科參考資料僅供參考，不得做為測試試題或答案之依據。附圖的題目直接用原題庫的截圖顯示；選項印在圖上的題目，選項順序維持原樣。</p></div>${foot()}`;
 }
 const foot = () => `<div class="foot">白紙技檢是「白紙系列」的一員：<a href="https://keigo733-nn.github.io/">白紙書房・白紙六法・白紙手邊 →</a><br>
-  題庫來源：技能檢定中心學科測試參考資料${IDX ? `（${esc(IDX.updated)} 下載）` : ''}・<a href="#about">關於白紙技檢</a><br>
+  題庫來源：技能檢定中心學科測試參考資料${IDX ? `（${esc(IDX.updated)} 下載）` : ''}・<a href="#about">關於白紙技檢</a>・<a href="#sync">手機、電腦同步</a><br>
   by <a href="https://www.youtube.com/@YellowDebug" target="_blank" rel="noopener">Yellow思考路徑</a>。覺得有用，歡迎<a href="https://www.youtube.com/@YellowDebug?sub_confirmation=1" target="_blank" rel="noopener">訂閱</a>或用「超級感謝」支持。</div>`;
+/* ========== 手機、電腦同步 ==========
+   跟白紙六法同一套做法、同一個 Firebase（baizhi-liufa）：同步碼＝鑰匙，資料在裝置上先壓縮、加密才上傳，雲端只有亂碼。
+   技檢的雲端資料和六法分開放（文件 ID 不同），但可以用同一組同步碼：這台的六法開過同步，就直接沿用那組。 */
+const SY = (() => {
+  const CFG = { apiKey: 'AIzaSyDORL2TRCjA1TIRRTMzHxRHxcaL9Yt3CF4', authDomain: 'baizhi-liufa.firebaseapp.com', projectId: 'baizhi-liufa', appId: '1:870692326974:web:58f3d3a4a4e25973fecb6f' };
+  const SK = 'bzjj:sync';                                // 這台裝置的同步狀態（不同步）
+  const ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  const CHUNK = 900000, MAXN = 8;
+  const enc = new TextEncoder(), dec = new TextDecoder();
+  const norm = c => (c || '').toUpperCase().replace(/[^A-Z0-9]/g, '').replace(/[01OI]/g, '');
+  const pretty = c => norm(c).replace(/(.{4})(?=.)/g, '$1-');
+  const newCode = () => [...crypto.getRandomValues(new Uint8Array(12))].map(x => ABC[x % 32]).join('');
+  const hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
+  const b64 = u => { let s = ''; for (let i = 0; i < u.length; i += 32768) s += String.fromCharCode(...u.subarray(i, i + 32768)); return btoa(s); };
+  const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+  const sha = async s => hex(await crypto.subtle.digest('SHA-256', enc.encode(s)));
+  const idOf = c => sha('baizhi-jijian-sync-id|' + norm(c));
+  const liufaIdOf = c => sha('baizhi-liufa-sync-id|' + norm(c));
+  async function keys(code) {
+    const c = norm(code), base = await crypto.subtle.importKey('raw', enc.encode(c), 'PBKDF2', false, ['deriveKey']);
+    const key = await crypto.subtle.deriveKey({ name: 'PBKDF2', salt: enc.encode('baizhi-jijian-sync-v1'), iterations: 150000, hash: 'SHA-256' },
+      base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+    return { id: await idOf(c), key };
+  }
+  const pipe = async (bytes, stream) => new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(stream)).arrayBuffer());
+  async function seal(obj, key) {
+    let raw = enc.encode(JSON.stringify(obj)), gz = 0;
+    if (typeof CompressionStream === 'function') { raw = await pipe(raw, new CompressionStream('gzip')); gz = 1; }
+    const iv = crypto.getRandomValues(new Uint8Array(12)), ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, raw));
+    const out = new Uint8Array(14 + ct.length); out.set([1, gz]); out.set(iv, 2); out.set(ct, 14);
+    return b64(out);
+  }
+  async function unseal(s, key) {
+    const u = unb64(s); if (u[0] !== 1) throw new Error('同步資料版本不對，請重新整理白紙技檢');
+    let raw;
+    try { raw = new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: u.subarray(2, 14) }, key, u.subarray(14))); }
+    catch (e) { throw new Error('同步碼不對，解不開雲端的資料'); }
+    if (u[1]) { if (typeof DecompressionStream !== 'function') throw new Error('這個瀏覽器太舊，無法讀取同步資料'); raw = await pipe(raw, new DecompressionStream('gzip')); }
+    return JSON.parse(dec.decode(raw));
+  }
+  let conn = null;
+  function fb() {
+    return conn ??= (async () => {
+      const base = 'https://www.gstatic.com/firebasejs/10.12.2';
+      const [{ initializeApp }, { getAuth, signInAnonymously }, fs] = await Promise.all([
+        import(base + '/firebase-app.js'), import(base + '/firebase-auth.js'), import(base + '/firebase-firestore.js')]);
+      const app = initializeApp(CFG, 'jijian-sync'); await signInAnonymously(getAuth(app));
+      return { fs, d: fs.getFirestore(app) };
+    })().catch(e => { conn = null; throw new Error('連不上同步伺服器（' + (e.code || e.message || e) + '）'); });
+  }
+  const exists = async id => { const { fs, d } = await fb(); return (await fs.getDoc(fs.doc(d, 'sync', id))).exists(); };
+  const rid = () => hex(crypto.getRandomValues(new Uint8Array(6)));
+  async function pull(id, key, knownRev) {
+    const { fs, d } = await fb(), m = await fs.getDoc(fs.doc(d, 'sync', id));
+    if (!m.exists()) return { rev: null, data: null };
+    const { n, rev } = m.data(); if (rev === knownRev) return { rev, data: null, same: true };
+    const parts = await Promise.all([...Array(n).keys()].map(i => fs.getDoc(fs.doc(d, 'sync', id, 'c', String(i)))));
+    if (parts.some(p => !p.exists() || p.data().rev !== rev)) return { rev, data: null, busy: true };   // 另一台正在寫：等一下再試
+    return { rev, data: await unseal(parts.map(p => p.data().d).join(''), key) };
+  }
+  async function push(id, key, data, oldN) {
+    const { fs, d } = await fb(), s = await seal(data, key), n = Math.ceil(s.length / CHUNK), rev = rid();
+    if (n > MAXN) throw new Error('資料太多，超過同步上限');
+    for (let i = 0; i < n; i++) await fs.setDoc(fs.doc(d, 'sync', id, 'c', String(i)), { d: s.slice(i * CHUNK, (i + 1) * CHUNK), rev });
+    await fs.setDoc(fs.doc(d, 'sync', id), { n, rev, at: fs.serverTimestamp() });
+    for (let i = n; i < (oldN || 0); i++) fs.deleteDoc(fs.doc(d, 'sync', id, 'c', String(i))).catch(() => {});
+    return { rev, n };
+  }
+  /* 這台的白紙六法有沒有開同步（同一個網域，可以讀它的資料庫）。只讀，不會建立或改動六法的資料庫 */
+  async function liufaCode() {
+    try {
+      if (!indexedDB.databases) return '';
+      if (!(await indexedDB.databases()).some(x => x.name === 'studydb')) return '';
+      return await new Promise(res => {
+        const r = indexedDB.open('studydb');
+        r.onupgradeneeded = e => { try { e.target.transaction.abort(); } catch (_) {} };
+        r.onerror = r.onblocked = () => res('');
+        r.onsuccess = () => {
+          const d = r.result;
+          try { const g = d.transaction('kv', 'readonly').objectStore('kv').get('syncCode');
+            g.onsuccess = () => { d.close(); const c = norm(g.result?.v || ''); res(c.length === 12 ? c : ''); };
+            g.onerror = () => { d.close(); res(''); };
+          } catch (e) { d.close(); res(''); }
+        };
+      });
+    } catch (e) { return ''; }
+  }
+  /* 要同步的內容：職類、每題熟練度、模擬考紀錄（題號依序排好，兩台內容一樣時雜湊才會一樣） */
+  const payload = x => ({ app: 'jijian', v: 1, job: x.job || null, jobT: x.jobT || 0, exam: x.exam || null,
+    st: Object.fromEntries(Object.keys(x.st || {}).sort().map(k => [k, x.st[k]])),
+    mocks: [...(x.mocks || [])].sort((a, b) => a.t - b.t) });
+  /* 合併：每一題取比較新的那次作答（錯幾次取多的）；模擬考兩邊都留；職類、考試日期取最後改的那台 */
+  function merge(L, R) {
+    if (!R || R.app !== 'jijian') throw new Error('雲端資料不是白紙技檢的');
+    const out = { ...L, st: { ...(L.st || {}) }, mocks: [...(L.mocks || [])] }; let changed = 0;
+    for (const [k, r] of Object.entries(R.st || {})) {
+      const l = out.st[k];
+      if (!l) { out.st[k] = r; changed++; }
+      else if ((r.t || 0) > (l.t || 0)) { out.st[k] = { ...r, w: Math.max(r.w || 0, l.w || 0) }; changed++; }
+      else if ((r.w || 0) > (l.w || 0)) out.st[k] = { ...l, w: r.w };
+    }
+    const seen = new Set(out.mocks.map(m => m.job + '|' + m.t));
+    for (const m of R.mocks || []) if (!seen.has(m.job + '|' + m.t)) { out.mocks.push(m); seen.add(m.job + '|' + m.t); changed++; }
+    out.mocks.sort((a, b) => a.t - b.t); out.mocks = out.mocks.slice(-50);
+    if (R.job && (!out.job || (R.jobT || 0) > (out.jobT || 0))) { if (out.job !== R.job) changed++; out.job = R.job; out.jobT = R.jobT || 0; }
+    if (R.exam && (R.exam.t || 0) > (out.exam?.t || 0)) { out.exam = R.exam; changed++; }
+    return { S: out, changed };
+  }
+  const state = () => { try { return { code: '', rev: null, n: 0, hash: '', at: 0, err: '', ...JSON.parse(localStorage.getItem(SK) || '{}') }; } catch (e) { return { code: '' }; } };
+  const setState = p => { try { localStorage.setItem(SK, JSON.stringify({ ...state(), ...p })); } catch (e) {} dispatchEvent(new Event('bzjj-syncstatus')); };
+  let busy = null, dirtyFlag = false, timer = null;
+  function syncNow(opts = {}) {
+    return busy ??= (async () => {
+      const st = state(); if (!st.code) return { off: true };
+      try {
+        const { id, key } = await keys(st.code), res = { changed: 0, pushed: false };
+        for (let tries = 0; tries < 3; tries++) {
+          const r = await pull(id, key, st.rev);
+          if (r.busy) { await new Promise(ok => setTimeout(ok, 3000)); continue; }
+          if (r.data) { const m = merge(S, r.data); if (m.changed || JSON.stringify(payload(m.S)) !== JSON.stringify(payload(S))) { S = m.S; S.st ||= {}; S.mocks ||= []; try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} } res.changed += m.changed; }
+          const mine = payload(S), h = await sha(JSON.stringify(mine));
+          if (r.rev && h === st.hash && (r.same || !r.data)) { st.rev = r.rev; break; }                       // 沒有新東西
+          if (r.data && h === await sha(JSON.stringify(payload(r.data)))) { st.rev = r.rev; st.hash = h; break; }  // 雲端跟這台一樣
+          const again = r.rev ? await pull(id, key, r.rev) : { same: true };
+          if (r.rev && !again.same) { st.rev = null; continue; }                                                 // 剛好另一台也在傳：重來一次
+          const p = await push(id, key, mine, st.n); st.rev = p.rev; st.n = p.n; st.hash = h; res.pushed = true; break;
+        }
+        dirtyFlag = false;
+        setState({ rev: st.rev, n: st.n, hash: st.hash, at: Date.now(), err: '' });
+        if (res.changed) dispatchEvent(new CustomEvent('bzjj-merged', { detail: res }));
+        return res;
+      } catch (e) {
+        setState({ err: e.message || String(e) });
+        if (opts.throw) throw e; return { error: e.message || String(e) };
+      }
+    })().finally(() => { busy = null; });
+  }
+  async function enable(code, join) {
+    const c = norm(code); if (c.length !== 12) throw new Error('同步碼是 12 個英文字母和數字');
+    if (join && !(await exists(await idOf(c))) && !(await exists(await liufaIdOf(c))))   // 打錯字才不會默默開一個新的；六法的同步碼也認得
+      throw new Error('找不到這組同步碼。請確認有沒有打錯，或先在第一台裝置開啟同步');
+    setState({ code: c, rev: null, n: 0, hash: '', at: 0, err: '' });
+    return syncNow({ throw: true });
+  }
+  async function disable(wipe) {
+    const st = state();
+    if (wipe && st.code) { const id = await idOf(st.code), { fs, d } = await fb();
+      for (let i = 0; i < Math.max(st.n || 0, 1); i++) await fs.deleteDoc(fs.doc(d, 'sync', id, 'c', String(i))).catch(() => {});
+      await fs.deleteDoc(fs.doc(d, 'sync', id)); }
+    try { localStorage.removeItem(SK); } catch (e) {}
+    dispatchEvent(new Event('bzjj-syncstatus'));
+  }
+  // 什麼時候同步：打開時、切回這個分頁時（隔 1 分鐘以上）、作答後 2 分鐘、離開時
+  addEventListener('bzjj-dirty', () => { if (!state().code) return; dirtyFlag = true; clearTimeout(timer); timer = setTimeout(() => syncNow(), 120000); });
+  document.addEventListener('visibilitychange', () => {
+    const st = state(); if (!st.code) return;
+    if (document.hidden) { if (dirtyFlag) { clearTimeout(timer); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} syncNow(); } }
+    else if (Date.now() - (st.at || 0) > 60000) syncNow();
+  });
+  setTimeout(() => { if (state().code) syncNow(); }, 3000);
+  return { syncNow, enable, disable, state, newCode, pretty, norm, liufaCode, merge, payload };
+})();
+/* 同步合併了別台的紀錄：在首頁、選職類、同步頁就重畫一次（做題途中不打斷） */
+addEventListener('bzjj-merged', e => {
+  const h = location.hash.replace(/^#/, '').split('?')[0];
+  if (['', 'home', 'pick', 'sync'].includes(h)) route();
+  toast(`已從其他裝置合併 ${e.detail.changed} 筆紀錄`);
+});
+const syncWhen = t => t ? new Date(t).toLocaleString('zh-TW', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : '還沒有';
+/* 首頁、選職類頁底下的一行 */
+function syncLine() {
+  const st = SY.state();
+  if (st.code) return `<p class="small muted syline">☁ 手機、電腦同步：已開啟${st.err ? '，<b style="color:var(--bad)">上次沒有成功</b>' : `，上次 ${esc(syncWhen(st.at))}`}・<a href="#sync">同步設定</a></p>`;
+  return `<p class="small muted syline">☁ 手機做題、回家用電腦接著練？<a href="#sync">開啟手機、電腦同步</a>，錯題本和進度兩邊都有。</p>`;
+}
+/* 同步頁 */
+async function sync() {
+  const v = $('#view'), st = SY.state();
+  if (!st.code) {
+    const lf = await SY.liufaCode();
+    v.innerHTML = `<h1>手機、電腦同步</h1><div class="card">
+      <p>在手機刷題、回家用電腦接著練，兩邊的<b>進度、錯題本、模擬考紀錄</b>會自動合併。<b>不用註冊</b>：第一台裝置開啟同步會拿到一組「同步碼」，在另一台輸入同一組就好。</p>
+      <p class="small muted">資料在你的裝置上先加密才上傳，雲端只有亂碼，館長也看不到內容。同步碼就是鑰匙，請記下來，也不要給別人。</p>
+      ${lf ? `<p class="note">這台的白紙六法已經開了同步，技檢可以直接用同一組同步碼，只要記一組就好。</p>
+        <div class="row"><button class="btn primary" id="syLf" type="button">開始同步（跟白紙六法用同一組碼）</button></div>
+        <p class="small"><button type="button" class="linkbtn" id="syNew">另外產生一組新的同步碼</button></p>`
+      : `<div class="row"><button class="btn primary" id="syNew" type="button">開始同步（產生同步碼）</button></div>`}
+      <h2 style="margin-top:18px">已經有同步碼？</h2>
+      <p class="small muted">輸入另一台的白紙技檢同步碼；白紙六法的同步碼也可以。</p>
+      <div class="row"><input id="syIn" class="syin" placeholder="輸入 12 碼同步碼" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="btn" id="syJoin" type="button">連上</button></div>
+      <p class="small" id="syMsg"></p></div>
+      <a class="btn" href="#home">回首頁</a>${foot()}`;
+    const run = async (code, join) => {
+      $('#syMsg').textContent = '連線中，第一次同步會花幾秒…'; $$('#view button').forEach(b => b.disabled = true);
+      try { const r = await SY.enable(code, join); toast(r.changed ? `同步完成：從雲端合併 ${r.changed} 筆` : '同步完成'); route(); }
+      catch (e) { const keep = $('#syIn')?.value || ''; await SY.disable(false); await sync();
+        if ($('#syIn')) $('#syIn').value = keep; if ($('#syMsg')) $('#syMsg').textContent = '沒有成功：' + e.message; }
+    };
+    if (lf) $('#syLf').onclick = () => run(lf, false);
+    $('#syNew').onclick = () => run(SY.newCode(), false);
+    $('#syJoin').onclick = () => { const c = SY.norm($('#syIn').value); if (c.length !== 12) { $('#syMsg').textContent = '同步碼是 12 個英文字母和數字（不用打「-」）'; return; } run(c, true); };
+    return;
+  }
+  v.innerHTML = `<h1>手機、電腦同步</h1><div class="card">
+    <p class="small">✅ 這台裝置已開啟同步。上次同步：${esc(syncWhen(st.at))}${st.err ? `<br><b style="color:var(--bad)">上次同步沒有成功：${esc(st.err)}</b>` : ''}</p>
+    <p class="small">同步碼：<code id="syCode" class="sycode">••••-••••-••••</code> <button type="button" class="linkbtn" id="syShow">顯示</button> <button type="button" class="linkbtn" id="syCopy">複製</button><br>
+      <span class="muted">在另一台裝置打開白紙技檢最下面的「手機、電腦同步」，輸入這組同步碼。</span></p>
+    <p class="note">💡 <b>換裝置時，先按「立即同步」再開始練</b>，拿到的就是另一台的最新進度。平常打開技檢、做完題目都會自動同步。</p>
+    <div class="row"><button class="btn primary" id="syNow" type="button">立即同步</button><button class="btn" id="syOff" type="button">這台停止同步</button></div>
+    <details style="margin-top:12px"><summary class="small muted">刪除雲端的資料</summary><p class="small muted">所有裝置都不再同步時，可以把雲端那份技檢資料刪掉（不會動到白紙六法的）。各台裝置上的紀錄不受影響。</p>
+      <button class="btn" id="syWipe" type="button">刪除雲端資料並停止同步</button></details>
+    <p class="small" id="syMsg"></p></div>
+    <a class="btn" href="#home">回首頁</a>${foot()}`;
+  const two = (b, msg, fn) => { if (b.dataset.arm) return fn(); b.dataset.arm = 1; const t = b.textContent; b.textContent = msg; setTimeout(() => { delete b.dataset.arm; b.textContent = t; }, 4000); };
+  $('#syShow').onclick = () => { $('#syCode').textContent = SY.pretty(st.code); };
+  $('#syCopy').onclick = async () => { try { await navigator.clipboard.writeText(SY.pretty(st.code)); toast('已複製同步碼'); } catch (e) { $('#syCode').textContent = SY.pretty(st.code); } };
+  $('#syNow').onclick = async () => { $('#syMsg').textContent = '同步中…'; const r = await SY.syncNow();
+    if (r.error) { $('#syMsg').textContent = '沒有成功：' + r.error; return; }
+    toast(`同步完成。${r.changed ? `從其他裝置合併 ${r.changed} 筆。` : '沒有新的紀錄。'}`); sync(); };
+  $('#syOff').onclick = e => two(e.target, '再按一次：這台停止同步（紀錄留著）', () => { SY.disable(false); toast('這台已停止同步'); sync(); });
+  $('#syWipe').onclick = e => two(e.target, '再按一次確認刪除雲端資料', async () => { try { await SY.disable(true); toast('已刪除雲端資料'); } catch (err) { toast('刪除失敗：' + err.message); } sync(); });
+}
+/* ========== 考試倒數：設定考試日期，算出每天該做幾題 ========== */
+/* S.exam = { job, d:'YYYY-MM-DD', t:設定時間 }；只在同一個職類顯示，換職類就要重新設 */
+const dayStart = (d = new Date()) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+function examCard(job, qs) {
+  const e = S.exam && S.exam.job === job.id && S.exam.d ? S.exam : null;
+  const todayN = qs.filter(q => (S.st[q.k]?.t || 0) >= dayStart()).length;
+  if (!e) return `<div class="card exam"><h2>考試是哪一天？</h2>
+    <p class="muted small">填上日期，幫你算每天要做幾題，考前剛好全部做對一次。</p>
+    <div class="row"><input type="date" id="exD" class="exin" aria-label="考試日期"><button class="btn" type="button" id="exSet">設定</button></div></div>`;
+  const [y, m, d] = e.d.split('-').map(Number), days = Math.round((new Date(y, m - 1, d).getTime() - dayStart()) / 864e5);
+  const left = qs.filter(q => !isDone(q.k)).length, per = days > 0 ? Math.ceil(left / days) : left;
+  const dateTxt = `${m} 月 ${d} 日`;
+  let main, sub = '';
+  if (days < 0) { main = `考試日 ${dateTxt}已經過了`; sub = '要考下一梯次的話，改一下日期就好。'; }
+  else if (days === 0) { main = '今天就是考試，加油！'; sub = left ? '出門前可以再翻一下錯題本。' : '題目都做對了，放輕鬆去考。'; }
+  else if (!left) { main = `距離考試還有 ${days} 天`; sub = '題目全部做對了。考前每天考一次模擬考，保持手感。'; }
+  else { main = `距離考試還有 ${days} 天`; sub = `還差 ${left.toLocaleString()} 題，<b>每天做 ${per.toLocaleString()} 題</b>，考前就能全部做對一次。`; }
+  const bar = days > 0 && left ? `<div class="exbar"><span class="bar"><i style="width:${Math.min(100, todayN / per * 100)}%"></i></span><span class="small">今天練了 <b>${todayN}</b> / ${per} 題${todayN >= per ? '，今天的份做完了' : ''}</span></div>` : '';
+  return `<div class="card exam"><div class="row" style="justify-content:space-between;align-items:baseline"><h2 style="margin:0">${main}</h2><button type="button" class="linkbtn small" id="exEdit">${days < 0 ? '改日期' : dateTxt + '・改'}</button></div>
+    <p class="small" style="margin:8px 0 0">${sub}</p>${bar}
+    <div class="row" id="exForm" hidden style="margin-top:10px"><input type="date" id="exD" class="exin" value="${e.d}" aria-label="考試日期"><button class="btn" type="button" id="exSet">存</button><button class="btn" type="button" id="exClr">不設了</button></div></div>`;
+}
+function bindExam(job) {
+  const setE = d => { S.exam = { job: job.id, d: d || '', t: Date.now() }; save(); home(); };
+  const b = $('#exSet'); if (b) b.onclick = () => { const d = $('#exD').value; if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) return toast('先選一個日期'); setE(d); };
+  const ed = $('#exEdit'); if (ed) ed.onclick = () => { $('#exForm').hidden = !$('#exForm').hidden; };
+  const c = $('#exClr'); if (c) c.onclick = () => setE('');
+}
 route();
 </script>
 <script>
@@ -526,6 +792,161 @@ route();
   addEventListener('storage', function (e) { if (e.key === K || e.key === BZ_HOLI.key) apply(); });
   setInterval(apply, 10 * 60 * 1000);   // 開著過夜也會照日期換
   apply();
+})();
+</script>
+<script>
+/* ========== 館長廣播（白紙書房、白紙六法、白紙技檢共用一套） ==========
+   資料放在白紙書房的 Firebase：config/broadcast（書房）、config/broadcast_liufa（六法）、config/broadcast_jijian（技檢）
+   讀者：不載入 Firebase，直接讀一份公開文件，最多每 20 分鐘讀一次；按 × 關掉的那則不再出現
+   館長：網址加上 ?bcadmin 打開發布面板（登入碼要先加進 config/admins 的 authUids） */
+(() => {
+  const SITE = 'jijian';
+  const NAME = { shufang: '白紙書房', liufa: '白紙六法', jijian: '白紙技檢' };
+  const DOC = { shufang: 'broadcast', liufa: 'broadcast_liufa', jijian: 'broadcast_jijian' };
+  const CFG = { apiKey: 'AIzaSyB1LsbiaculA_vJQhet-wvXD5UNKfeMsxE', authDomain: 'baizhi-shufang.firebaseapp.com', projectId: 'baizhi-shufang', appId: '1:588185513582:web:3c7e49d153b2fcbf59807f' };
+  /* 站內頁面：連結填「#…」就在這站裡打開 */
+  const INSITE = [
+    { label: '技檢的某個職類', ph: '職類名稱，例如 銑床、堆高機', pre: '#pick', btn: '看職類 ›', need: true, make: v => '#pick?q=' + encodeURIComponent(v.replace(/\s/g, '')) },
+    { label: '技檢的模擬考', pre: '#mock', btn: '去考一次 ›', need: false, noInput: true, make: () => '#mock' }];
+  const LS = 'bz:bc:' + SITE, EVERY = 20 * 60e3;
+  const st = () => { try { return JSON.parse(localStorage.getItem(LS)) || {}; } catch (e) { return {}; } };
+  const put = p => { try { localStorage.setItem(LS, JSON.stringify({ ...st(), ...p })); } catch (e) {} };
+  const okLink = l => !l || /^https:\/\/[^\s<>"]+$/.test(l) || /^#[a-z]+(\?[^\s<>"]*)?$/.test(l);
+  const val = x => !x ? null : x.stringValue ?? (x.integerValue != null ? Number(x.integerValue) : (x.doubleValue ?? (x.timestampValue ? Date.parse(x.timestampValue) : null)));
+  async function fetchBc() {
+    const r = await fetch(`https://firestore.googleapis.com/v1/projects/${CFG.projectId}/databases/(default)/documents/config/${DOC[SITE]}?key=${CFG.apiKey}`, { cache: 'no-store' });
+    if (r.status === 404) return null;
+    if (!r.ok) throw new Error('bc ' + r.status);
+    const f = (await r.json()).fields || {};
+    return { id: val(f.id) || '', text: val(f.text) || '', link: val(f.link) || '', until: val(f.until) };
+  }
+  const live = b => !!(b && b.text && !(b.until && Date.now() > b.until));
+  const linkLabel = l => /youtu\.?be/.test(l) ? '看影片 ›' : (INSITE.find(k => l.startsWith(k.pre))?.btn || '看看 ›');
+  const css = document.createElement('style');
+  css.textContent = `.bzbc{display:grid;grid-template-columns:1fr auto;grid-template-areas:"tag close" "text text" "link link";row-gap:6px;column-gap:8px;align-items:center;margin:12px 0 14px;padding:10px 10px 10px 14px;border:1px solid rgba(127,127,127,.28);border-left:3px solid #E0592A;border-radius:12px;background:var(--card,rgba(255,255,255,.7));color:inherit;font-size:.92rem;line-height:1.55}
+.bzbc-tag{grid-area:tag;justify-self:start;font-size:.75rem;font-weight:700;color:#E0592A;letter-spacing:.04em}
+.bzbc-t{grid-area:text;white-space:pre-wrap}.bzbc.has-link .bzbc-t{cursor:pointer}
+.bzbc-a{grid-area:link;justify-self:end;font-weight:600;color:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.bzbc-x{grid-area:close;border:0;background:none;font:inherit;font-size:1.2rem;line-height:1;padding:2px 6px;color:inherit;opacity:.6;cursor:pointer}
+.bzbc-ov{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.45);display:grid;place-items:center;padding:16px}
+.bzbc-pn{width:min(460px,100%);max-height:92vh;overflow:auto;background:var(--card,#fff);color:var(--ink,#222);border-radius:16px;padding:18px 18px 14px;box-shadow:0 12px 40px rgba(0,0,0,.3);font-size:.95rem;line-height:1.6}
+.bzbc-pn h2{margin:0 0 4px;font-size:1.15rem}.bzbc-pn .s{font-size:.85rem;opacity:.75}
+.bzbc-pn label{display:block;margin:12px 0 4px;font-weight:600}
+.bzbc-pn textarea,.bzbc-pn input[type=text],.bzbc-pn input[type=url],.bzbc-pn select{width:100%;box-sizing:border-box;font:inherit;padding:8px 10px;border:1px solid rgba(127,127,127,.4);border-radius:10px;background:transparent;color:inherit}
+.bzbc-pn .r{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}.bzbc-pn .r label{margin:0;font-weight:400;display:flex;gap:6px;align-items:center}
+.bzbc-pn .btns{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:16px}
+.bzbc-pn button{font:inherit;padding:8px 14px;border-radius:999px;border:1px solid rgba(127,127,127,.45);background:transparent;color:inherit;cursor:pointer}
+.bzbc-pn button.p{background:#E0592A;border-color:#E0592A;color:#fff}.bzbc-pn button:disabled{opacity:.5}
+.bzbc-pn .now{margin-top:10px;padding:8px 10px;border-radius:10px;background:rgba(127,127,127,.1);font-size:.88rem}
+.bzbc-pn code{font-size:.85rem;word-break:break-all}
+@media print{.bzbc{display:none!important}}`;
+  document.head.append(css);
+  /* ---------- 讀者看到的那一條 ---------- */
+  const el = document.createElement('div'); el.className = 'bzbc'; el.setAttribute('role', 'status');
+  el.innerHTML = '<span class="bzbc-tag">館長廣播</span><button type="button" class="bzbc-x" aria-label="關閉這則廣播">×</button><span class="bzbc-t"></span><a class="bzbc-a" hidden></a>';
+  let cur = null;
+  const open = () => { const l = cur?.link; if (!l) return; if (l[0] === '#') location.hash = l; else window.open(l, '_blank', 'noopener'); };
+  el.querySelector('.bzbc-t').onclick = open; el.querySelector('.bzbc-a').onclick = e => { e.preventDefault(); open(); };
+  el.querySelector('.bzbc-x').onclick = () => { put({ seen: cur?.id }); el.remove(); cur = null; };
+  function place() {                                     // 每次換頁，畫面會整個重畫，所以重新放回最上面
+    const v = document.getElementById('view');
+    if (!v || !cur) { el.remove(); return; }
+    if (v.firstElementChild !== el) v.prepend(el);
+  }
+  function render(b) {
+    cur = live(b) && st().seen !== b.id && okLink(b.link) ? b : null;
+    if (!cur) { el.remove(); return; }
+    el.querySelector('.bzbc-t').textContent = cur.text;
+    const a = el.querySelector('.bzbc-a'); a.hidden = !cur.link; el.classList.toggle('has-link', !!cur.link);
+    if (cur.link) { a.textContent = linkLabel(cur.link); a.href = cur.link; }
+    place();
+  }
+  const v0 = document.getElementById('view');
+  if (v0) new MutationObserver(() => { if (cur && v0.firstElementChild !== el) place(); }).observe(v0, { childList: true });
+  async function refresh(force) {
+    const s = st();
+    if (s.b !== undefined) render(s.b);
+    if (!force && s.at && Date.now() - s.at < EVERY) return;
+    try { const b = await fetchBc(); put({ b, at: Date.now() }); render(b); } catch (e) {}
+  }
+  setTimeout(() => refresh(false), 1500);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(false); });
+  /* ---------- 館長的發布面板：網址加上 ?bcadmin ---------- */
+  if (!new URLSearchParams(location.search).has('bcadmin')) return;
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const ov = document.createElement('div'); ov.className = 'bzbc-ov';
+  ov.innerHTML = '<div class="bzbc-pn"><h2>館長廣播・' + NAME[SITE] + '</h2><p class="s">連線中…</p></div>';
+  const close = () => { ov.remove(); const u = new URL(location.href); u.searchParams.delete('bcadmin'); history.replaceState(null, '', u.pathname + u.search + u.hash); };
+  ov.onclick = e => { if (e.target === ov) close(); };
+  const show = () => document.body.append(ov);
+  document.body ? show() : addEventListener('DOMContentLoaded', show);
+  const pn = ov.firstElementChild;
+  (async () => {
+    let fs, db, uid;
+    try {
+      const base = 'https://www.gstatic.com/firebasejs/10.12.2';
+      const [{ initializeApp, getApps }, { getAuth, signInAnonymously }, F] = await Promise.all([import(base + '/firebase-app.js'), import(base + '/firebase-auth.js'), import(base + '/firebase-firestore.js')]);
+      // 跟六法的截圖回報用同一個名字：六法和技檢在同一個網域，同一台裝置就是同一組登入碼
+      const app = getApps().find(a => a.name === 'liufa') || initializeApp(CFG, 'liufa');
+      uid = (await signInAnonymously(getAuth(app))).user.uid; fs = F; db = F.getFirestore(app);
+    } catch (e) { pn.innerHTML = '<h2>館長廣播</h2><p>連不上資料庫，請檢查網路後重新整理。</p><div class="btns"><button type="button" id="bcX">關閉</button></div>'; pn.querySelector('#bcX').onclick = close; return; }
+    let admins = [];
+    try { const a = await fs.getDoc(fs.doc(db, 'config', 'admins')); admins = a.data()?.authUids || []; } catch (e) {}
+    if (!admins.includes(uid)) {
+      pn.innerHTML = `<h2>館長廣播・${NAME[SITE]}</h2><p>這台裝置還不是館長。第一次使用：把下面這串登入碼加進 Firebase 後台 <b>config/admins</b> 的 <b>authUids</b> 清單，再重新整理這一頁。</p><p><code>${esc(uid)}</code></p><div class="btns"><button type="button" id="bcCp">複製登入碼</button><button type="button" id="bcX">關閉</button></div>`;
+      pn.querySelector('#bcCp').onclick = async () => { try { await navigator.clipboard.writeText(uid); pn.querySelector('#bcCp').textContent = '已複製'; } catch (e) {} };
+      pn.querySelector('#bcX').onclick = close; return;
+    }
+    const SITES = ['shufang', 'liufa', 'jijian'];
+    async function readAll() { const o = {}; await Promise.all(SITES.map(async s => { try { const d = await fs.getDoc(fs.doc(db, 'config', DOC[s])); o[s] = d.exists() ? d.data() : null; } catch (e) { o[s] = null; } })); return o; }
+    async function draw() {
+      const all = await readAll(), me = all[SITE], meLive = live(me);
+      const same = meLive ? SITES.filter(s => s !== SITE && live(all[s]) && all[s].id === me.id) : [];
+      const fmt = b => live(b) ? `「${esc(b.text)}」${b.until ? `，到 ${new Date(b.until).getMonth() + 1}/${new Date(b.until).getDate()}` : '，一直顯示'}` : '沒有';
+      pn.innerHTML = `<h2>館長廣播・${NAME[SITE]}</h2>
+        <div class="now">${SITES.map(s => `<div>${NAME[s]}：${fmt(all[s])}</div>`).join('')}</div>
+        <form id="bcF">
+          <label for="bcT">內容（最多 60 字）</label><textarea id="bcT" rows="2" maxlength="60" required placeholder="例如：116 年起銑床、車床、模具、機械加工要加考機工共用題"></textarea>
+          <label>發到哪裡</label><div class="r"><label><input type="radio" name="bcS" value="one" checked>只發${NAME[SITE]}</label><label><input type="radio" name="bcS" value="all">同時發到書房、六法、技檢</label></div>
+          <label for="bcK">連結</label><select id="bcK"><option value="">不放連結</option>${INSITE.map((k, i) => `<option value="in${i}">${esc(k.label)}</option>`).join('')}<option value="url">網址（例如影片）</option></select>
+          <input id="bcV" type="text" maxlength="200" hidden autocomplete="off">
+          <p class="s" id="bcH"></p>
+          <label for="bcD">顯示多久</label><select id="bcD"><option value="3">3 天</option><option value="7" selected>7 天</option><option value="14">14 天</option><option value="30">30 天</option><option value="0">一直顯示，直到我撤下</option></select>
+          <div class="btns">${meLive ? `<button type="button" id="bcOff">撤下${NAME[SITE]}這則</button>` : ''}${same.length ? `<button type="button" id="bcOffAll">連同${same.map(s => NAME[s]).join('、')}一起撤下</button>` : ''}<button type="button" id="bcX">關閉</button><button type="submit" class="p" id="bcP">發布</button></div>
+        </form>`;
+      const $ = s => pn.querySelector(s), K = $('#bcK'), V = $('#bcV');
+      const sync = () => {
+        const all3 = pn.querySelector('input[name=bcS]:checked').value === 'all';
+        [...K.options].forEach(o => { if (o.value.startsWith('in')) o.disabled = all3; });
+        if (all3 && K.value.startsWith('in')) K.value = '';
+        const k = K.value; V.hidden = !k || (k.startsWith('in') && !!INSITE[+k.slice(2)].noInput);
+        V.placeholder = k === 'url' ? 'https://youtu.be/...' : k ? INSITE[+k.slice(2)].ph : '';
+        $('#bcH').textContent = all3 ? '同時發三站時，站內頁面只在單一站有效，所以只能放網址或不放連結。' : k && k !== 'url' ? `讀者點了會在${NAME[SITE]}裡打開這一頁。` : '';
+      };
+      pn.querySelectorAll('input[name=bcS]').forEach(r => r.onchange = sync); K.onchange = sync; sync();
+      $('#bcX').onclick = close;
+      const writeTo = async (sites, b) => { const w = fs.writeBatch(db); for (const s of sites) b ? w.set(fs.doc(db, 'config', DOC[s]), b) : w.delete(fs.doc(db, 'config', DOC[s])); await w.commit(); };
+      const done = async m => { put({ at: 0, seen: null }); await refresh(true); await draw(); const h = $('#bcH'); if (h) h.textContent = m; };
+      const fail = () => { $('#bcH').textContent = '沒有成功：請確認網路，或 Firebase 規則已經加上六法、技檢的廣播文件。'; };
+      const two = (b, fn) => b.onclick = async () => { if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = '再按一次確定'; return; } b.disabled = true; try { await fn(); } catch (e) { fail(); b.disabled = false; } };
+      if ($('#bcOff')) two($('#bcOff'), async () => { await writeTo([SITE], null); await done('撤下了。'); });
+      if ($('#bcOffAll')) two($('#bcOffAll'), async () => { await writeTo([SITE, ...same], null); await done('三站一起撤下了。'); });
+      $('#bcF').onsubmit = async e => {
+        e.preventDefault();
+        const text = $('#bcT').value.trim().slice(0, 60), k = K.value, v = V.value.trim(), days = +$('#bcD').value || 0;
+        if (!text) return;
+        let link = '';
+        if (k === 'url') { if (!/^https:\/\/\S+$/.test(v)) { $('#bcH').textContent = '網址要用 https:// 開頭'; return; } link = v; }
+        else if (k) { if (!v && INSITE[+k.slice(2)].need) { $('#bcH').textContent = '填一下要打開哪一頁'; return; } link = INSITE[+k.slice(2)].make(v); }
+        const sites = pn.querySelector('input[name=bcS]:checked').value === 'all' ? SITES : [SITE];
+        const b = { id: 'b' + Date.now(), text, link, until: days ? Date.now() + days * 864e5 : null };
+        $('#bcP').disabled = true;
+        try { await writeTo(sites, b); await done(sites.length > 1 ? '發布了：書房、六法、技檢都會看到。' : `發布了：打開${NAME[SITE]}就會看到。`); }
+        catch (err) { fail(); $('#bcP').disabled = false; }
+      };
+    }
+    draw();
+  })();
 })();
 </script>
 </body>
