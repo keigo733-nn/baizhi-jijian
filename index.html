@@ -100,14 +100,27 @@ input[type=search]{width:100%;font:inherit;padding:11px 14px;border:1px solid va
 .toast.on{opacity:1}
 .note{background:var(--blue-soft);border-radius:12px;padding:10px 14px;font-size:.88rem}
 .hidden{display:none!important}
+
+/* 🎄 聖誕配色（跟白紙六法的「聖誕小屋」同一組顏色；按右上角的開關切換，記在這台裝置） */
+:root[data-skin="xmas"]{--paper:#F7F3EC;--card:#FFFDF9;--ink:#1F2A22;--sub:#5E6A60;--line:#E5DCCB;--blue:#1F6B45;--blue-soft:#E0EEE4;--seal:#C62D3A;--seal-soft:#F9E0E1}
+:root[data-skin="xmas"] body{background-image:radial-gradient(circle,rgba(31,107,69,.10) 0 1.6px,transparent 2.2px),radial-gradient(circle,rgba(198,45,58,.09) 0 1.4px,transparent 2px),linear-gradient(180deg,#E2EEE5 0,rgba(247,243,236,0) 420px);background-size:44px 44px,44px 44px,100% 420px;background-position:0 0,22px 22px,0 0;background-repeat:repeat,repeat,no-repeat}
+:root[data-skin="xmas"] body::before{content:"";position:fixed;top:0;left:0;right:0;height:4px;z-index:50;pointer-events:none;background:repeating-linear-gradient(90deg,#C62D3A 0 16px,#FFFDF9 16px 22px,#1F6B45 22px 38px,#FFFDF9 38px 44px,#C9A24A 44px 52px,#FFFDF9 52px 58px)}
+.xm-btn{margin-left:auto;flex:none;display:inline-flex;align-items:center;gap:4px;border:1px solid var(--line);background:var(--card);color:var(--sub);border-radius:999px;padding:3px 11px;font:inherit;font-size:.8rem;line-height:1.6;cursor:pointer}
+.xm-btn:hover{border-color:var(--blue);color:var(--blue)}
+.xm-btn[aria-pressed="true"]{background:#1F6B45;border-color:#1F6B45;color:#fff}
+@media (max-width:520px){.xm-btn span{display:none}.xm-btn{padding:3px 8px}}
+@media print{.xm-btn{display:none}:root[data-skin="xmas"] body::before{display:none}}
+.top .job:not([hidden])~.xm-btn{margin-left:8px}
 </style>
 <script>window.goatcounter={path:"白紙技檢"}</script>
 <script data-goatcounter="https://keigo733.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+<script>try{if(localStorage.getItem("skin")==="xmas")document.documentElement.dataset.skin="xmas"}catch(e){}</script>
 </head>
 <body>
 <header class="top"><div class="in">
   <a class="brand" href="#home"><span class="blogo" aria-hidden="true"><svg width="28" height="28" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><rect width="40" height="40" rx="9" fill="#2F6FA8"/><path d="M9 7h12l6 6v18H9z" fill="#fff"/><path d="M21 7v6h6" fill="#C9DAEA"/><path d="M13 16h8M13 20h5" stroke="#2F6FA8" stroke-width="2" stroke-linecap="round" opacity=".8"/><circle cx="27" cy="27" r="7.5" fill="#E0592A"/><path d="M23.4 27.3l2.5 2.5 4.8-5.3" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>白紙技檢 <small>by Yellow</small></a>
   <button class="job" id="jobBtn" type="button" hidden></button>
+  <button class="xm-btn" id="xmBtn" type="button" aria-pressed="false" title="聖誕配色：再按一次換回平常的顏色">🎄<span>聖誕</span></button>
 </div></header>
 <main class="wrap" id="view"><p class="muted" style="margin-top:30px">載入中…</p></main>
 <div class="toast" id="toast"></div>
@@ -382,6 +395,23 @@ const foot = () => `<div class="foot">白紙技檢是「白紙系列」的一員
   題庫來源：技能檢定中心學科測試參考資料${IDX ? `（${esc(IDX.updated)} 下載）` : ''}・<a href="#about">關於白紙技檢</a><br>
   by <a href="https://www.youtube.com/@YellowDebug" target="_blank" rel="noopener">Yellow思考路徑</a>。覺得有用，歡迎<a href="https://www.youtube.com/@YellowDebug?sub_confirmation=1" target="_blank" rel="noopener">訂閱</a>或用「超級感謝」支持。</div>`;
 route();
+</script>
+<script>
+/* 🎄 聖誕配色開關：跟白紙六法「風格」共用 localStorage 的 skin；關掉時換回原本選的風格 */
+(function () {
+  var K = 'skin', P = 'skin-before-xmas', r = document.documentElement, b = document.getElementById('xmBtn'), m = document.querySelector('meta[name=theme-color]'), m0 = m && m.content;
+  function on() { try { return localStorage.getItem(K) === 'xmas'; } catch (e) { return false; } }
+  function apply() { var x = on(); if (x) r.dataset.skin = 'xmas'; else if (r.dataset.skin === 'xmas') delete r.dataset.skin; if (b) b.setAttribute('aria-pressed', String(x)); if (m) m.content = x ? '#1F6B45' : m0; }
+  apply();
+  if (b) b.onclick = function () {
+    try {
+      if (on()) { var p = localStorage.getItem(P); if (p) localStorage.setItem(K, p); else localStorage.removeItem(K); localStorage.removeItem(P); }
+      else { var c = localStorage.getItem(K); if (c) localStorage.setItem(P, c); else localStorage.removeItem(P); localStorage.setItem(K, 'xmas'); }
+    } catch (e) {}
+    apply();
+  };
+  addEventListener('storage', function (e) { if (e.key === K) apply(); });
+})();
 </script>
 </body>
 </html>
