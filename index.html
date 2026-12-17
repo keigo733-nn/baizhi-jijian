@@ -786,7 +786,7 @@ function examCard(job, qs) {
   const todayN = qs.filter(q => (S.st[q.k]?.t || 0) >= dayStart()).length;
   if (!e) return `<div class="card exam"><h2>考試是哪一天？</h2>
     <p class="muted small">填上日期，幫你算每天要做幾題，考前剛好全部做對一次。</p>
-    <div class="row"><input type="date" id="exD" class="exin" aria-label="考試日期"><button class="btn" type="button" id="exSet">設定</button></div></div>`;
+    <div class="row"><input type="date" id="exD" class="exin" aria-label="考試日期"><button class="btn" type="button" id="exSet">設定</button></div><div id="exCal"></div></div>`;
   const [y, m, d] = e.d.split('-').map(Number), days = Math.round((new Date(y, m - 1, d).getTime() - dayStart()) / 864e5);
   const left = qs.filter(q => !isDone(q.k)).length, per = days > 0 ? Math.ceil(left / days) : left;
   const dateTxt = `${m} 月 ${d} 日`;
@@ -798,12 +798,25 @@ function examCard(job, qs) {
   const bar = days > 0 && left ? `<div class="exbar"><span class="bar"><i style="width:${Math.min(100, todayN / per * 100)}%"></i></span><span class="small">今天練了 <b>${todayN}</b> / ${per} 題${todayN >= per ? '，今天的份做完了' : ''}</span></div>` : '';
   return `<div class="card exam"><div class="row" style="justify-content:space-between;align-items:baseline"><h2 style="margin:0">${main}</h2><button type="button" class="linkbtn small" id="exEdit">${days < 0 ? '改日期' : dateTxt + '・改'}</button></div>
     <p class="small" style="margin:8px 0 0">${sub}</p>${bar}
-    <div class="row" id="exForm" hidden style="margin-top:10px"><input type="date" id="exD" class="exin" value="${e.d}" aria-label="考試日期"><button class="btn" type="button" id="exSet">存</button><button class="btn" type="button" id="exClr">不設了</button></div></div>`;
+    <div class="row" id="exForm" hidden style="margin-top:10px"><input type="date" id="exD" class="exin" value="${e.d}" aria-label="考試日期"><button class="btn" type="button" id="exSet">存</button><button class="btn" type="button" id="exClr">不設了</button></div><div id="exCal" hidden></div></div>`;
+}
+/* 考試行事曆（白紙首頁 /calendar/）：列出還沒考的技檢梯次，點一下就帶入學科日期 */
+function calPick(setE) {
+  const box = $('#exCal'); if (!box) return;
+  fetch('/calendar/exam-calendar-116.json').then(r => r.ok ? r.json() : null).then(j => {
+    if (!j || !box.isConnected) return;
+    const now = new Date(), t = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+    const L = (j.exams || []).filter(e => e.group === '技檢' && e.exam && /^\d{4}-\d{2}-\d{2}$/.test(e.exam.from) && e.exam.from >= t);
+    if (!L.length) return;
+    box.innerHTML = `<p class="muted small" style="margin:10px 0 6px">或直接選梯次（學科測試日，官方預定）：</p><div class="row" style="flex-wrap:wrap;gap:6px">${L.map((e, i) => { const [, m, d] = e.exam.from.split('-').map(Number); return `<button class="btn" type="button" data-exc="${i}">第 ${String(e.code).split('-').pop().replace(/\D/g, '')} 梯次 ${m}/${d}</button>`; }).join('')}</div><p class="small" style="margin:6px 0 0"><a href="/calendar/" target="_blank" rel="noopener">看完整考試行事曆 ↗</a></p>`;
+    box.querySelectorAll('[data-exc]').forEach(b => b.onclick = () => setE(L[+b.dataset.exc].exam.from));
+  }).catch(() => {});
 }
 function bindExam(job) {
   const setE = d => { S.exam = { job: job.id, d: d || '', t: Date.now() }; save(); home(); };
   const b = $('#exSet'); if (b) b.onclick = () => { const d = $('#exD').value; if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) return toast('先選一個日期'); setE(d); };
-  const ed = $('#exEdit'); if (ed) ed.onclick = () => { $('#exForm').hidden = !$('#exForm').hidden; };
+  const ed = $('#exEdit'); if (ed) ed.onclick = () => { $('#exForm').hidden = !$('#exForm').hidden; const k = $('#exCal'); if (k) k.hidden = $('#exForm').hidden; };
+  calPick(setE);
   const c = $('#exClr'); if (c) c.onclick = () => setE('');
 }
 route();
