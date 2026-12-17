@@ -157,6 +157,46 @@ body{background-image:var(--bg-img,none);background-repeat:no-repeat;background-
 .skin b{font-size:.86rem}.skin small{font-size:.7rem;color:var(--sub);line-height:1.35}
 @media print{.sk-btn,.skpop{display:none}:root[data-skin="xmas"] body::before,:root[data-skin="cny"] body::before{display:none}}
 .top .job:not([hidden])~.sk-btn{margin-left:8px}
+
+/* ==BZ-BIG-START== */
+/* ===== 大字高對比（跟白紙打字同一套，給看字吃力的人）：字放大、對比拉到最高、焦點框很明顯；蓋過配色。
+   記在這台裝置的 localStorage「bz-big」：dark 黑底黃字、light 白底黑字。同一個網域的白紙各站一起換。 ===== */
+.bg-btn{margin-left:auto;flex:none;display:inline-flex;align-items:center;gap:4px;border:1px solid var(--line);background:var(--card);color:var(--sub);border-radius:999px;padding:3px 11px;font:inherit;font-size:.8rem;line-height:1.6;cursor:pointer}
+.bg-btn:hover,.bg-btn[aria-pressed="true"]{border-color:var(--blue);color:var(--blue)}
+@media (max-width:520px){.bg-btn span{display:none}}
+@media (max-width:520px){.bg-btn{padding:3px 8px}}
+.bg-btn{flex:none}.sk-btn+.bg-btn,.bg-btn.bg-after{margin-left:6px!important}
+.bg-btn:hover,.bg-btn[aria-pressed="true"]{border-color:var(--blue);color:var(--blue)}
+@media (max-width:520px){.bg-btn span{display:none}}
+.bzbig-row{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.bzbig-row>b{display:block;font-size:.95rem}
+.bzbig-row>small{display:block;color:var(--sub);font-size:.78rem;line-height:1.5;margin:2px 0 8px}
+.bzbig-opts{display:flex;gap:6px;flex-wrap:wrap}
+.bzbig-opts button{flex:1 1 0;min-width:84px;border:1px solid var(--line);background:var(--card);color:inherit;border-radius:10px;padding:7px 8px;font:inherit;font-size:.85rem;cursor:pointer}
+.bzbig-opts button[aria-checked="true"]{border-color:var(--blue);box-shadow:0 0 0 2px var(--blue);font-weight:700}
+.bzbig-opts .bz-d{background:#000!important;color:#FFE24A!important;border-color:#000}
+.bzbig-opts .bz-l{background:#FFF!important;color:#000!important;border-color:#333}
+@media screen{
+:root[data-big]{font-size:125%}
+:root[data-big] body{font-size:1.1rem;line-height:1.75;background-image:none!important}
+:root[data-big] body::before{display:none!important}
+:root[data-big] *:focus-visible{outline:4px solid var(--seal)!important;outline-offset:3px!important}
+:root[data-big] a{text-decoration-thickness:2px}
+:root[data-big] .bg-btn,:root[data-big] .sk-btn{border-width:2px}
+:root[data-big="dark"]{color-scheme:dark;--paper:#000!important;--card:#000!important;--field:#0B0B0B!important;--ink:#FFF!important;--sub:#F2F2F2!important;--line:#BDBDBD!important;--blue:#FFE24A!important;--blue-soft:#2E2800!important;--on-accent:#000!important;--seal:#4FD8FF!important;--seal-soft:#00303D!important;--ok:#7CFF8A!important;--ok-soft:#0D2A12!important;--bad:#FF7A7A!important;--bad-soft:#3A0D0D!important;--done:#9A9A9A!important;--kb:#1A1A1A!important;--ksp:#333!important;--bg-img:none!important}
+:root[data-big="light"]{color-scheme:light;--paper:#FFF!important;--card:#FFF!important;--field:#FFF!important;--ink:#000!important;--sub:#1A1A1A!important;--line:#333!important;--blue:#0031B5!important;--blue-soft:#DCE6FF!important;--on-accent:#FFF!important;--seal:#B00020!important;--seal-soft:#FFE0E5!important;--ok:#006B1F!important;--ok-soft:#DFF5E4!important;--bad:#B00020!important;--bad-soft:#FFE0E5!important;--done:#666!important;--kb:#E6E6E6!important;--ksp:#CCC!important;--bg-img:none!important}
+:root[data-big="dark"] .lg-paper{fill:#FFF!important}:root[data-big="dark"] .lg-fold{fill:#BDBDBD!important}:root[data-big="dark"] .lg-edge{stroke:#000!important}:root[data-big="dark"] .lg-rule{stroke:#BDBDBD!important}
+:root[data-big] ::placeholder{color:var(--sub);opacity:1}
+:root[data-big] .wrap,:root[data-big] header.top .in{max-width:1180px}
+:root[data-big] .stem{font-size:1.35rem;line-height:1.8}
+:root[data-big] .opt{font-size:1.15rem;border-width:2px}
+:root[data-big] .navgrid button{min-width:2.6em;min-height:2.6em;font-size:1rem}
+:root[data-big] .chip,:root[data-big] .joblist li,:root[data-big] .act,:root[data-big] .verdict{border-width:2px}
+:root[data-big="dark"] .result.meh,:root[data-big="dark"] .warn,:root[data-big="dark"] .zhint,:root[data-big="dark"] .note{background:#2E2800!important;color:#FFF!important;border-color:#FFE24A!important}
+:root[data-big] .qimg img{background:#FFF}
+}
+@media print{.bg-btn,.bzbig-row{display:none!important}}
+/* ==BZ-BIG-END== */
 </style>
 <script>window.goatcounter={path:"白紙技檢"}</script>
 <script data-goatcounter="https://keigo733.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
@@ -200,6 +240,7 @@ window.BZ_HOLI = window.BZ_HOLI || (function () {
   return { info: info, active: active, picked: picked, note: note, cny: cny, key: SK };
 })();
 try{var hh=BZ_HOLI.active(),k=hh?hh.skin:localStorage.getItem("skin");if(k==="auto"){var h=new Date().getHours();k=h>=6&&h<18?"morning":"night"}if(["night","kraft","ink","matcha","xmas","cny"].indexOf(k)>=0)document.documentElement.dataset.skin=k}catch(e){}</script>
+<script id="bzBigEarly">try{var bg=localStorage.getItem("bz-big");if(bg==="dark"||bg==="light")document.documentElement.setAttribute("data-big",bg)}catch(e){}</script>
 </head>
 <body>
 <header class="top"><div class="in">
@@ -982,6 +1023,76 @@ route();
     draw();
   })();
 })();
+</script>
+<script>
+/* ==BZ-BIG-JS-START== */
+/* 大字高對比：右上角 🎨 配色旁邊的 👁 開關，配色選單最下面也能選黑底黃字或白底黑字。
+   記在這台裝置（localStorage 的 bz-big），跟白紙打字同一套，同網域的白紙各站一起換。 */
+(function () {
+  var K = 'bz-big', r = document.documentElement;
+  function get() { try { var v = localStorage.getItem(K); return v === 'dark' || v === 'light' ? v : ''; } catch (e) { return ''; } }
+  function last() { try { return localStorage.getItem(K + '-last') === 'light' ? 'light' : 'dark'; } catch (e) { return 'dark'; } }
+  var NAMES = { '': '一般', dark: '黑底黃字', light: '白底黑字' };
+  function apply() {
+    var v = get();
+    if (v) r.setAttribute('data-big', v); else r.removeAttribute('data-big');
+    document.querySelectorAll('.bg-btn').forEach(function (b) {
+      b.setAttribute('aria-pressed', String(!!v));
+      b.title = v ? '關掉大字高對比（現在是' + NAMES[v] + '）' : '大字高對比：字放大、黑底黃字';
+    });
+    document.querySelectorAll('.bzbig-opts button').forEach(function (b) { b.setAttribute('aria-checked', String(b.getAttribute('data-big-v') === v)); });
+  }
+  function set(v) {
+    try { if (v) { localStorage.setItem(K, v); localStorage.setItem(K + '-last', v); } else localStorage.setItem(K, ''); } catch (e) {}
+    apply();
+  }
+  if (!window.BZ_BIG) window.BZ_BIG = { get: get, set: set };
+  function mkBtn(sk) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'bg-btn ' + Array.prototype.filter.call(sk.classList, function (c) { return c !== 'sk-btn'; }).join(' ');
+    b.setAttribute('aria-pressed', 'false');
+    b.setAttribute('aria-label', '大字高對比');
+    b.innerHTML = '👁<span>大字</span>';
+    return b;
+  }
+  function row() {
+    var d = document.createElement('div');
+    d.className = 'bzbig-row';
+    d.innerHTML = '<b>👁 大字畫面</b><small>看字吃力時用：字放大、對比拉到最高。記在這台裝置，白紙各站一起換。</small>' +
+      '<div class="bzbig-opts" role="radiogroup" aria-label="大字畫面">' +
+      '<button type="button" role="radio" data-big-v="">一般</button>' +
+      '<button type="button" role="radio" data-big-v="dark" class="bz-d">黑底黃字</button>' +
+      '<button type="button" role="radio" data-big-v="light" class="bz-l">白底黑字</button></div>';
+    return d;
+  }
+  var busy = false;
+  function place() {
+    if (busy) return; busy = true;
+    try {
+      document.querySelectorAll('.sk-btn').forEach(function (sk) {
+        var n = sk.nextElementSibling;
+        if (n && n.classList.contains('bg-btn')) return;
+        sk.parentNode.insertBefore(mkBtn(sk), sk.nextSibling);
+      });
+      document.querySelectorAll('.skpop').forEach(function (p) {
+        if (!p.querySelector('.skins,.wd-skins') || p.querySelector('.bzbig-row')) return;
+        p.appendChild(row());
+      });
+      apply();
+    } finally { busy = false; }
+  }
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest && e.target.closest('.bg-btn, .bzbig-opts button');
+    if (!t) return;
+    if (t.classList.contains('bg-btn')) set(get() ? '' : last());
+    else { e.stopPropagation(); set(t.getAttribute('data-big-v') || ''); }
+  }, true);
+  place();
+  new MutationObserver(function () { place(); }).observe(document.body, { childList: true, subtree: true });
+  addEventListener('storage', function (e) { if (e.key === K) apply(); });
+})();
+/* ==BZ-BIG-JS-END== */
 </script>
 </body>
 </html>
