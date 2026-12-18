@@ -1,7 +1,9 @@
 # 白紙技檢：把題庫 PDF（study-system 的 jijian-raw 分支，由你的 Mac 下載）整理成網站用的題目資料 data/
-# 什麼時候跑：手動（Actions → build-data → Run workflow），或改了 tools/ 裡的程式時自動跑
+# 什麼時候跑：每季自動（1、4、7、10 月 10 號早上 10:37，台灣時間，在 8 號 Mac 抓完題庫之後），手動（Actions → build-data → Run workflow），或改了 tools/ 裡的程式時自動跑
 name: build-data
 on:
+  schedule:
+    - cron: '37 2 10 1,4,7,10 *'
   workflow_dispatch:
   push:
     paths: ['tools/**', '.github/workflows/build-data.yml']
