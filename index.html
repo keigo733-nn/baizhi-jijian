@@ -158,6 +158,83 @@ body{background-image:var(--bg-img,none);background-repeat:no-repeat;background-
 @media print{.sk-btn,.skpop{display:none}:root[data-skin="xmas"] body::before,:root[data-skin="cny"] body::before{display:none}}
 .top .job:not([hidden])~.sk-btn{margin-left:8px}
 
+
+/* ===== 介面整理（115.12.22）：首頁主卡、工作項目對齊、作答進度、成績條 ===== */
+.card h2+p{margin-top:0}
+.card>p:first-child{margin-top:0}.card>p:last-child{margin-bottom:0}
+.btn:focus-visible,.act:focus-visible,.opt:focus-visible,.lvbtn:focus-visible,.wi:focus-visible,.top .job:focus-visible,.navgrid button:focus-visible{outline:3px solid color-mix(in srgb,var(--blue) 45%,transparent);outline-offset:2px}
+@media(hover:hover){.btn:not(.primary):not(.seal):not(:disabled):hover,.act:hover,.opt:not(:disabled):hover{border-color:var(--blue)}.btn.primary:not(:disabled):hover,.btn.seal:not(:disabled):hover{filter:brightness(1.06)}}
+.top .job{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:4px 12px;max-width:min(52vw,320px);min-width:0;text-align:left}
+.top .job b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.top .job:hover{border-color:var(--blue)}
+@media(max-width:520px){.brand{white-space:nowrap}.top .job:not([hidden]){max-width:46vw}header.top .in:has(.job:not([hidden])) .brand small{display:none}}
+/* 首頁主卡 */
+.hero{padding:18px}
+.hero .big{gap:20px}
+.ring{width:116px;height:116px;background:conic-gradient(var(--ok) calc(var(--p)*1%),var(--bad) 0 calc((var(--p) + var(--x,0))*1%),var(--line) 0)}
+.ring>div{width:90px;height:90px;align-content:center;gap:3px}
+.ring b{font-size:1.55rem;line-height:1}
+.hero .t{min-width:0}.hero .t>b{font-size:1.15rem;line-height:1.4;display:block}
+.lgd{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:2px 14px;font-size:.86rem;color:var(--sub)}
+.lgd li{display:flex;align-items:center;gap:6px;white-space:nowrap}.lgd li::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--c)}
+.lgd b{color:var(--ink);font-variant-numeric:tabular-nums}
+.btn.go{margin-top:16px;padding:13px;font-size:1.08rem;font-weight:700}
+.hero .hint{margin:8px 0 0;text-align:center}
+.act{padding:14px 16px}.act span{display:block;line-height:1.55;margin-top:2px}.act b span{display:inline;margin:0 0 0 4px;font-size:1.02rem}
+/* 工作項目：整列都能點，數字和進度條對齊 */
+.wis li{display:block;padding:0;border-top:1px solid var(--line)}
+.wis li:first-child{border-top:0}
+.wis{margin:0 -6px}
+.wis li .wi{all:unset;box-sizing:border-box;width:100%;cursor:pointer;display:grid;grid-template-columns:minmax(0,1fr) 150px 9.5em 10px;gap:12px;align-items:center;padding:10px 6px;border-radius:10px;color:var(--ink)}
+.wis li .wi:hover{background:var(--blue-soft)}
+.wis li .wi:focus-visible{outline:3px solid color-mix(in srgb,var(--blue) 45%,transparent);outline-offset:-2px}
+.wis .wi .nm{font-weight:600;line-height:1.5}
+.wis .wi .n{min-width:0;margin:0;text-align:right;font-size:.86rem}
+.wis .wi::after{content:"›";color:var(--sub);font-size:1.1rem;line-height:1}
+.wis .wi.full .nm::after{content:" ✓";color:var(--ok)}
+@media(max-width:560px){.wis li .wi{grid-template-columns:minmax(0,1fr) auto 10px;gap:6px 10px;padding:11px 6px}.wis .wi .bar{grid-column:1/-1;grid-row:2;height:6px}.wis .wi .n{grid-column:auto}}
+/* 選職類 */
+.joblist li:first-child{border-top:0}
+.joblist .nm small{display:inline;margin-left:8px;font-variant-numeric:tabular-nums}
+.joblist li{padding:12px 2px}
+.lvbtn{padding:5px 14px}.lvbtn .small{font-weight:400;opacity:.85;margin-left:2px}
+.lvbtn.on{background:var(--blue);color:var(--on-accent)}
+.found{margin:12px 2px -4px}
+.mine{margin:14px 0}.mine h2{margin-bottom:10px}
+.mine .btn{padding:7px 14px;font-size:.92rem}
+.mine .btn.on{border-color:var(--blue);color:var(--blue);background:var(--blue-soft)}
+@media(max-width:520px){.joblist li .row{width:100%}.joblist .lvbtn{flex:1 1 0;max-width:50%;padding:7px 8px;white-space:nowrap}}
+/* 作答 */
+.qbar{display:flex;align-items:center;gap:10px;margin:14px 2px -4px;font-size:.82rem;color:var(--sub);font-variant-numeric:tabular-nums}
+.qbar .bar{height:6px}.qbar .bar i.b{background:var(--blue)}
+.qtag{display:inline-block;padding:1px 9px}
+.stem{font-size:1.12rem}
+.opt{padding:12px 14px;align-items:center}
+.opt .k{align-self:flex-start}
+.opt>span:nth-child(2){flex:1;min-width:0}
+.opt.right::after{content:"✓";color:var(--ok);font-weight:800}.opt.wrong::after{content:"✗";color:var(--bad);font-weight:800}
+.opt:disabled:not(.right):not(.wrong){opacity:.62}
+.kbd{display:none}@media(hover:hover) and (pointer:fine){.kbd{display:inline}}
+.dock .in{max-width:728px}
+.dock .prog a{display:inline-block;padding:2px 0}
+.timer{font-size:1.05rem;color:var(--ink)}.timer.hot{color:var(--bad)}
+details.card>summary{cursor:pointer;font-weight:600}
+.navgrid{gap:6px;margin-top:12px}.navgrid button{padding:6px 0;font-variant-numeric:tabular-nums}
+/* 成績 */
+.sbar{position:relative;height:12px;border-radius:99px;background:var(--line);margin:18px auto 30px;max-width:420px}
+.sbar i{display:block;height:100%;border-radius:99px;background:var(--ok)}.sbar i.no{background:var(--bad)}
+.sbar::before{content:"";position:absolute;left:60%;top:-5px;height:22px;width:2px;background:var(--ink)}
+.sbar::after{content:"60 分及格";position:absolute;left:60%;top:20px;transform:translateX(-50%);font-size:.76rem;color:var(--sub);white-space:nowrap}
+.rfacts{display:flex;justify-content:center;gap:6px 18px;flex-wrap:wrap;margin:0 0 16px;color:var(--sub);font-size:.92rem}.rfacts b{color:var(--ink)}
+.wq{border-top:1px solid var(--line);padding:14px 0}.wq:first-of-type{border-top:0}
+.wq .q{font-weight:600;margin:2px 0 8px}
+.wq .o{display:flex;gap:8px;padding:3px 10px;border-radius:8px;font-size:.92rem}
+.wq .o.y{background:var(--ok-soft);color:var(--ok);font-weight:600}.wq .o.n{background:var(--bad-soft);color:var(--bad)}
+.mk{display:grid;grid-template-columns:4.5em 1fr auto;gap:10px;align-items:center;padding:7px 0;border-top:1px solid var(--line);font-size:.88rem}.mk:first-of-type{border-top:0}
+.mk .bar i{background:var(--ok)}.mk .bar i.no{background:var(--bad)}
+@media(max-width:520px){.mk{grid-template-columns:4.2em 1fr}.mk .muted{grid-column:2;margin-top:-6px}}
+:root[data-big] .dock .in{max-width:1148px}:root[data-big] .opt:disabled{opacity:1!important}
+
 /* ==BZ-BIG-START== */
 /* ===== 大字高對比（跟白紙打字同一套，給看字吃力的人）：字放大、對比拉到最高、焦點框很明顯；蓋過配色。
    記在這台裝置的 localStorage「bz-big」：dark 黑底黃字、light 白底黑字。同一個網域的白紙各站一起換。 ===== */
@@ -320,20 +397,26 @@ async function pick(p) {
   const v = $('#view');
   const groups = new Map();
   for (const j of IDX.jobs) { const k = j.pid; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(j); }
+  // 練過的職類放最上面，換來換去不用重新搜尋（只看職類自己的題庫，共用題庫不算）
+  const used = new Set(Object.keys(S.st).map(k => k.split(':')[0]));
+  const mine = IDX.jobs.filter(j => j.id === S.job || j.own.some(b => b.startsWith(j.pid) && used.has(b))).sort((a, b) => (b.id === S.job) - (a.id === S.job)).slice(0, 6);
   v.innerHTML = `<h1>你要考哪一個職類？</h1>
     <p class="muted">收錄技能檢定中心公告的全部學科題庫：${IDX.jobs.length} 個職類級別、${Object.values(IDX.banks).reduce((a, b) => a + b.n, 0).toLocaleString()} 題。共同科目（職業安全衛生、工作倫理與職業道德、環境保護、節能減碳）每個職類都會一起練到。</p>
-    <input type="search" id="q" placeholder="搜尋職類，例如：電腦軟體應用、中餐、照顧服務員、堆高機" autocomplete="off">
-    <div class="card" style="padding:4px 16px"><ul class="joblist" id="jl"></ul></div>
+    ${mine.length ? `<div class="card mine"><h2>你練過的</h2><div class="row">${mine.map(j => `<button type="button" class="btn${j.id === S.job ? ' on' : ''}" data-j="${j.id}">${esc(j.name)} ${esc(j.lv)}</button>`).join('')}</div></div>` : ''}
+    <input type="search" id="q" aria-label="搜尋職類" placeholder="搜尋職類，例如：中餐、堆高機" autocomplete="off">
+    <p class="muted small found" id="fd"></p>
+    <div class="card" style="padding:2px 16px"><ul class="joblist" id="jl"></ul></div>
     ${syncLine()}${foot()}`;
   const draw = () => {
     const q = $('#q').value.trim().replace(/\s/g, '');
     const rows = [...groups.values()].filter(js => !q || js.some(j => (j.name + j.pid).replace(/\s/g, '').includes(q) || j.name.replace(/[─－]/g, '').includes(q)));
     $('#jl').innerHTML = rows.slice(0, q ? 200 : 400).map(js => `<li><span class="nm">${esc(js[0].name)}<small>${esc(js[0].pid)}</small></span>
-      <span class="row">${js.map(j => `<button type="button" class="lvbtn" data-j="${j.id}">${esc(j.lv)} <span class="small">${j.n} 題</span></button>`).join('')}</span></li>`).join('') || '<li class="muted">找不到這個職類。</li>';
+      <span class="row">${js.map(j => `<button type="button" class="lvbtn${j.id === S.job ? ' on' : ''}" data-j="${j.id}">${esc(j.lv)} <span class="small">${j.n} 題</span></button>`).join('')}</span></li>`).join('') || '<li class="muted">找不到這個職類，換個短一點的字試試，例如「中餐」「水電」。</li>';
+    $('#fd').textContent = q ? `找到 ${rows.length} 個職類` : '';
   };
   if (p && p.q) $('#q').value = String(p.q).slice(0, 30);
   $('#q').oninput = draw; draw();
-  $('#jl').onclick = e => { const b = e.target.closest('[data-j]'); if (!b) return; S.job = b.dataset.j; S.jobT = Date.now(); save(); go('home'); };
+  v.onclick = e => { const b = e.target.closest('[data-j]'); if (!b) return; v.onclick = null; S.job = b.dataset.j; S.jobT = Date.now(); save(); go('home'); };
   if (!S.job) $('#q').focus();
 }
 /* ========== 首頁：進度 ========== */
@@ -348,21 +431,23 @@ async function home() {
   const own = [...W.values()].filter(w => !w.com), com = [...W.values()].filter(w => w.com);
   const skipped = job.total - job.n;
   const last = S.mocks.filter(m => m.job === job.id).slice(-3).reverse();
-  const wi = w => `<li><button type="button" data-w="${esc(w.key)}">${esc(w.name)}</button><span class="bar"><i style="width:${w.n ? w.d / w.n * 100 : 0}%"></i></span><span class="n">${w.d}/${w.n}${w.x ? `・<b style="color:var(--bad)">錯 ${w.x}</b>` : ''}</span></li>`;
+  const line = (attr, name, d, n, x) => `<li><button type="button" class="wi${n && d === n ? ' full' : ''}" ${attr}><span class="nm">${esc(name)}</span><span class="bar"><i style="width:${n ? d / n * 100 : 0}%"></i></span><span class="n">${x ? `<b style="color:var(--bad)">錯 ${x}</b>・` : ''}${d}/${n}</span></button></li>`;
+  const wi = w => line(`data-w="${esc(w.key)}"`, w.name, w.d, w.n, w.x);
   v.innerHTML = `<h1>${esc(job.name)} ${esc(job.lv)}</h1>
-    <div class="card big"><div class="ring" style="--p:${pct}"><div><b>${pct}%</b><span>做對了</span></div></div>
-      <div><b style="font-size:1.1rem">${done.toLocaleString()} / ${qs.length.toLocaleString()} 題已經做對</b><br>
-      <span class="muted small">${done === qs.length ? '全部做對了！去考一次模擬考吧。' : `還差 ${(qs.length - done).toLocaleString()} 題。${wrong ? `其中 <b style="color:var(--bad)">${wrong} 題做錯過還沒補回來</b>（要連續答對 2 次才算數）。` : ''}`}</span></div></div>
-    ${examCard(job, qs)}
+    <section class="card hero"><div class="big"><div class="ring" style="--p:${done / (qs.length || 1) * 100};--x:${wrong / (qs.length || 1) * 100}" role="img" aria-label="做對了 ${pct}%"><div><b>${pct}%</b><span>做對了</span></div></div>
+      <div class="t"><b>${done === qs.length ? '全部做對了！' : `還差 ${(qs.length - done).toLocaleString()} 題`}</b>
+      <ul class="lgd"><li style="--c:var(--ok)">做對 <b>${done.toLocaleString()}</b></li>${wrong ? `<li style="--c:var(--bad)">做錯 <b>${wrong.toLocaleString()}</b></li>` : ''}<li style="--c:var(--line)">還沒做 <b>${(qs.length - seen).toLocaleString()}</b></li></ul></div></div>
+      <button type="button" class="btn primary wide go" data-go="practice">▶ ${done === qs.length ? '從頭複習' : seen ? '繼續練' : '開始練'}</button>
+      <p class="muted small hint">${done === qs.length ? '也可以去考一次模擬考，看看有沒有忘記的。' : '選項每次都會重新排列，不能靠背位置。'}</p></section>
     <div class="actions">
-      <button type="button" class="act main" data-go="practice"><b>▶ 繼續練</b><span>${seen ? '從還沒做對的題目接著練，選項每次都會重新排列' : '從第一題開始，選項每次都會重新排列，不能靠背位置'}</span></button>
       <button type="button" class="act" data-go="wrongs"><b>錯題本 ${wrong ? `<span style="color:var(--bad)">${wrong}</span>` : ''}</b><span>做錯的自動收在這裡，連續對 2 次才畢業</span></button>
       <button type="button" class="act" data-go="mock">${(() => { const sv = savedMock(job.id); return sv ? `<b>模擬考・考到一半</b><span>${sv.end > Date.now() ? `剩 ${fmt(sv.end - Date.now())}，已作答 ${sv.list.filter(y => y.sel.length).length}/${sv.list.length}，點這裡接著考` : '時間到了，點這裡看成績'}</span>` : `<b>模擬考</b><span>${/甲|乙/.test(job.lv) ? '單選 60＋複選 20' : '單選 80 題'}，60 分及格</span>`; })()}</button>
     </div>
+    ${examCard(job, qs)}
     ${(() => { const kinds = [['multi', '複選題', isMulti, /甲|乙/.test(job.lv) ? '甲乙級一題 2 分，要全對才給分' : ''], ['pic', '圖片題', isPic, '看圖作答的題目']]
       .map(([k, nm, f, tip]) => { const g = qs.filter(f); return g.length ? { k, nm, tip, n: g.length, d: g.filter(q => isDone(q.k)).length } : null; }).filter(Boolean);
-      return kinds.length ? `<div class="card"><h2>專練</h2><p class="muted small">只練某一種題目，做法和「繼續練」一樣。</p><ul class="wis">${kinds.map(x => `<li><button type="button" data-go="practice?scope=${x.k}">只練${x.nm}</button><span class="bar"><i style="width:${x.d / x.n * 100}%"></i></span><span class="n">${x.d}/${x.n}</span></li>`).join('')}</ul>${kinds.some(x => x.tip) ? `<p class="muted small" style="margin:6px 0 0">${kinds.filter(x => x.tip).map(x => `${x.nm}：${x.tip}`).join('。')}。</p>` : ''}</div>` : ''; })()}
-    ${last.length ? `<div class="card"><h2>最近的模擬考</h2>${last.map(m => `<div class="row small"><b class="${m.score >= 60 ? 'pass' : 'fail'}">${m.score} 分</b><span class="muted">${new Date(m.t).toLocaleString('zh-TW', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' })}・答對 ${m.right}/${m.n}</span></div>`).join('')}</div>` : ''}
+      return kinds.length ? `<div class="card"><h2>專練</h2><p class="muted small">只練某一種題目，做法和「繼續練」一樣。</p><ul class="wis">${kinds.map(x => line(`data-go="practice?scope=${x.k}"`, '只練' + x.nm, x.d, x.n, 0)).join('')}</ul>${kinds.some(x => x.tip) ? `<p class="muted small" style="margin:6px 0 0">${kinds.filter(x => x.tip).map(x => `${x.nm}：${x.tip}`).join('。')}。</p>` : ''}</div>` : ''; })()}
+    ${last.length ? `<div class="card"><h2>最近的模擬考</h2>${last.map(m => `<div class="mk"><b class="${m.score >= 60 ? 'pass' : 'fail'}">${m.score} 分</b><span class="bar"><i class="${m.score >= 60 ? '' : 'no'}" style="width:${m.score}%"></i></span><span class="muted">${new Date(m.t).toLocaleString('zh-TW', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' })}・答對 ${m.right}/${m.n}</span></div>`).join('')}</div>` : ''}
     <div class="card"><h2>專業科目・依工作項目</h2><p class="muted small">點工作項目，只練這一項。</p><ul class="wis">${own.map(wi).join('')}</ul></div>
     <div class="card"><h2>共同科目</h2><p class="muted small">每個職類都要考，每一科固定抽 4 題，合計 16 題（約佔 16～20 分）。四科共 400 題，先練熟最划算。</p><ul class="wis">${com.map(wi).join('')}</ul>
       <button type="button" class="btn" data-go="practice?scope=com" style="margin-top:8px">只練共同科目</button></div>
@@ -383,7 +468,7 @@ async function practice(p) {
   const review = !todo.length;
   if (review) todo = pool;
   const wr = shuffle(todo.filter(q => isWrong(q.k))), nw = shuffle(todo.filter(q => !S.st[q.k])), rest = shuffle(todo.filter(q => S.st[q.k] && !isWrong(q.k)));
-  P = { label, scope, queue: scope === 'wrong' ? wr : [...wr.slice(0, 10), ...nw, ...wr.slice(10), ...rest], total: pool.length, n: 0, right: 0, review, retry: [] };
+  P = { label, scope, pool, queue: scope === 'wrong' ? wr : [...wr.slice(0, 10), ...nw, ...wr.slice(10), ...rest], total: pool.length, n: 0, right: 0, review, retry: [] };
   if (!P.queue.length) { $('#view').innerHTML = `<div class="card"><h2>${esc(label)}</h2><p>${scope === 'wrong' ? '錯題本是空的，做錯的題目會自動收進來。' : '這裡沒有題目。'}</p><a class="btn" href="#home">回首頁</a></div>`; return; }
   nextQ();
 }
@@ -398,12 +483,13 @@ function nextQ() {
 function drawQ() {
   const q = P.cur, multi = q.ans.length > 1, v = $('#view'), r = st(q.k);
   const left = P.queue.length + P.retry.length;
-  v.innerHTML = `<div class="card">
-    <div class="qhead"><span>${esc(P.label)}${P.review ? '・複習' : ''}・${esc(q.wn)}</span><span>${multi ? '<span class="qtag m">複選</span> ' : ''}${r?.s === -1 ? '<span class="qtag w">之前做錯過</span> ' : ''}第 ${q.no} 題</span></div>
+  const dn = P.pool.filter(x => isDone(x.k)).length;
+  v.innerHTML = `${P.scope === 'wrong' || P.review ? '' : `<div class="qbar"><span class="bar"><i style="width:${dn / P.pool.length * 100}%"></i></span><span>做對 ${dn.toLocaleString()} / ${P.pool.length.toLocaleString()}</span></div>`}<div class="card">
+    <div class="qhead"><span>${esc(P.label)}${P.review ? '・複習' : ''}${P.label === q.wn ? '' : '・' + esc(q.wn)}</span><span>${multi ? '<span class="qtag m">複選</span> ' : ''}${r?.s === -1 ? '<span class="qtag w">之前做錯過</span> ' : ''}第 ${q.no} 題</span></div>
     ${stemHtml(q)}
     <div class="opts${q.whole ? ' grid' : ''}">${P.order.map((oi, i) => `<button type="button" class="opt" data-i="${oi}"><span class="k">${i + 1}</span><span>${optText(q, oi)}</span></button>`).join('')}</div>
     <div id="vd"></div></div>
-    <p class="muted small">${q.whole ? '這題的選項印在圖上，選項順序維持原題庫，請看圖上的 ①②③④ 作答。' : '選項順序每次都會重新排列，'}原本的題號是第 ${q.no} 題。${multi ? '複選題：選完全部答案再按「送出」，要全對才算對。' : ''}</p>
+    <p class="muted small">${q.whole ? '這題的選項印在圖上，選項順序維持原題庫，請看圖上的 ①②③④ 作答。' : '選項順序每次都會重新排列，'}原本的題號是第 ${q.no} 題。${multi ? '複選題：選完全部答案再按「送出」，要全對才算對。' : ''}<span class="kbd">用電腦可以按數字鍵選答案，按 Enter 到下一題。</span></p>
     <div class="dock"><div class="in"><span class="prog"><span id="pg">這一輪答了 ${P.n} 題・答對 ${P.right}・還有 ${left} 題</span><br><a href="#home">先休息，回首頁</a></span>
       <button type="button" class="btn primary" id="nx">${multi ? '送出' : '下一題'}</button></div></div>`;
   $('#nx').disabled = true;
@@ -434,6 +520,17 @@ function practiceDone() {
   $('#again').onclick = () => practice({ scope: P.scope });
 }
 function wrongs() { return practice({ scope: 'wrong' }); }
+/* 電腦作答：數字鍵選答案、Enter 下一題、模擬考用左右鍵換題 */
+addEventListener('keydown', e => {
+  if (e.ctrlKey || e.metaKey || e.altKey || e.isComposing || e.repeat || !$('#skPop').hidden) return;
+  const ops = $$('#view .opt'), a = document.activeElement;
+  if (!ops.length || (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) || $('.bzbc-ov')) return;
+  if (/^[1-6]$/.test(e.key)) { const b = ops[+e.key - 1]; if (b && !b.disabled) { e.preventDefault(); b.click(); } return; }
+  const nx = $('#nx');
+  if (e.key === 'Enter' && nx && !nx.disabled && (!a || a === document.body || a.classList.contains('opt'))) { e.preventDefault(); nx.click(); }
+  if ($('#pv') && e.key === 'ArrowLeft' && !$('#pv').disabled) $('#pv').click();
+  if ($('#pv') && e.key === 'ArrowRight' && nx) nx.click();
+});
 /* ========== 模擬考 ========== */
 let M = null, timerT = 0;
 /* 考到一半的模擬考存在這台手機（不同步）：時間照算，跟真的考試一樣 */
@@ -441,7 +538,7 @@ const MK = 'bzjj:mock';
 function saveMock() { if (!M || M.done) return; try { localStorage.setItem(MK, JSON.stringify({ job: M.job, i: M.i, end: M.end, list: M.list.map(x => ({ k: x.q.k, pt: x.pt, order: x.order, sel: [...x.sel] })) })); } catch (e) {} }
 function savedMock(job) { try { const s = JSON.parse(localStorage.getItem(MK) || 'null'); return s && s.job === job && Array.isArray(s.list) ? s : null; } catch (e) { return null; } }
 const dropMock = () => { try { localStorage.removeItem(MK); } catch (e) {} };
-function runTimer() { stopTimer(); timerT = setInterval(() => { const left = M.end - Date.now(); const t = $('#tm'); if (t) t.textContent = fmt(left); if (left <= 0) { stopTimer(); submitMock(true); } }, 1000); }
+function runTimer() { stopTimer(); timerT = setInterval(() => { const left = M.end - Date.now(); const t = $('#tm'); if (t) { t.textContent = fmt(left); t.classList.toggle('hot', left < 10 * 60e3); } if (left <= 0) { stopTimer(); submitMock(true); } }, 1000); }
 const stopTimer = () => { clearInterval(timerT); timerT = 0; };
 function take(arr, n) { return shuffle(arr).slice(0, Math.max(0, n)); }
 /** 依工作項目題數比例抽題 */
@@ -500,11 +597,11 @@ const fmt = ms => { ms = Math.max(0, ms); const m = Math.floor(ms / 60e3), s = M
 function drawMock() {
   saveMock();
   const x = M.list[M.i], q = x.q, multi = q.ans.length > 1, v = $('#view'), n = M.list.length, answered = M.list.filter(y => y.sel.size).length;
-  v.innerHTML = `<div class="card"><div class="qhead"><span>模擬考・第 ${M.i + 1} / ${n} 題</span><span>${multi ? '<span class="qtag m">複選</span> ' : ''}${x.pt} 分</span></div>
+  v.innerHTML = `<div class="qbar"><span class="bar"><i class="b" style="width:${answered / n * 100}%"></i></span><span>已作答 ${answered} / ${n}</span></div><div class="card"><div class="qhead"><span>模擬考・第 ${M.i + 1} / ${n} 題</span><span>${multi ? '<span class="qtag m">複選</span> ' : ''}${x.pt} 分</span></div>
     ${stemHtml(q)}
     <div class="opts${q.whole ? ' grid' : ''}">${x.order.map((oi, i) => `<button type="button" class="opt${x.sel.has(oi) ? ' sel' : ''}" data-i="${oi}"><span class="k">${i + 1}</span><span>${optText(q, oi)}</span></button>`).join('')}</div></div>
-    <details class="card"><summary class="small">題目一覽（已作答 ${answered}/${n}）</summary><div class="navgrid">${M.list.map((y, i) => `<button type="button" data-n="${i}" class="${y.sel.size ? 'done' : ''}${i === M.i ? ' cur' : ''}">${i + 1}</button>`).join('')}</div></details>
-    <div class="dock"><div class="in"><span class="prog">剩下 <span class="timer" id="tm">${fmt(M.end - Date.now())}</span><br>已作答 ${answered}/${n}</span>
+    <details class="card"><summary class="small">題目一覽${n - answered ? `（還有 ${n - answered} 題沒作答）` : '（全部作答了）'}</summary><div class="navgrid">${M.list.map((y, i) => `<button type="button" data-n="${i}" class="${y.sel.size ? 'done' : ''}${i === M.i ? ' cur' : ''}">${i + 1}</button>`).join('')}</div></details>
+    <div class="dock"><div class="in"><span class="prog">剩下時間<br><span class="timer${M.end - Date.now() < 10 * 60e3 ? ' hot' : ''}" id="tm">${fmt(M.end - Date.now())}</span></span>
       <button type="button" class="btn" id="pv"${M.i ? '' : ' disabled'}>上一題</button>
       ${M.i < n - 1 ? '<button type="button" class="btn primary" id="nx">下一題</button>' : '<button type="button" class="btn seal" id="sb">交卷</button>'}</div></div>`;
   $$('.opt', v).forEach(b => b.onclick = () => {
@@ -531,12 +628,14 @@ function result() {
   const { score, right, timeup } = M.done, v = $('#view'), wrong = M.list.filter(x => !x.ok);
   const comR = M.list.filter(x => x.q.com && x.ok).length, comN = M.list.filter(x => x.q.com).length;
   v.innerHTML = `<div class="card" style="text-align:center">${timeup ? '<p class="muted">時間到，自動交卷。</p>' : ''}
-    <div class="score ${score >= 60 ? 'pass' : 'fail'}">${score} 分</div><p><b>${score >= 60 ? '及格 🎉' : '還沒及格，再加油'}</b>・答對 ${right}/${M.list.length} 題・共同科目 ${comR}/${comN}</p>
+    <div class="score ${score >= 60 ? 'pass' : 'fail'}">${score} 分</div><b>${score >= 60 ? '及格 🎉' : `還差 ${Math.round((60 - score) * 100) / 100} 分及格`}</b>
+    <div class="sbar"><i class="${score >= 60 ? '' : 'no'}" style="width:${Math.min(100, score)}%"></i></div>
+    <div class="rfacts"><span>答對 <b>${right}/${M.list.length}</b></span><span>共同科目 <b>${comR}/${comN}</b></span>${M.list.some(x => !x.sel.size) ? `<span>沒作答 <b>${M.list.filter(x => !x.sel.size).length}</b></span>` : ''}</div>
     <div class="row" style="justify-content:center"><a class="btn primary" href="#wrongs">練錯題本</a><a class="btn" href="#mock">再考一次</a><a class="btn" href="#home">回首頁</a></div></div>
     ${wrong.length ? `<div class="card"><h2>做錯的 ${wrong.length} 題（已收進錯題本）</h2>${wrong.map(x => {
       const want = new Set([...x.q.ans].map(c => +c - 1));
-      return `<div style="border-top:1px dotted var(--line);padding:10px 0"><div class="small muted">${esc(x.q.wn)}・原第 ${x.q.no} 題</div>${x.q.whole ? figHtml(x.q) : `<div>${esc(x.q.q)}</div>${figHtml(x.q)}`}
-        <div class="small" style="margin-top:4px">${x.order.map((oi, i) => `<div style="color:${want.has(oi) ? 'var(--ok)' : x.sel.has(oi) ? 'var(--bad)' : 'inherit'}">${want.has(oi) ? '✓' : x.sel.has(oi) ? '✗' : '・'} ${i + 1}. ${optText(x.q, oi)}</div>`).join('')}</div></div>`;
+      return `<div class="wq"><div class="small muted">${esc(x.q.wn)}・原第 ${x.q.no} 題${x.sel.size ? '' : '・沒作答'}</div>${x.q.whole ? figHtml(x.q) : `<div class="q">${esc(x.q.q)}</div>${figHtml(x.q)}`}
+        <div>${x.order.map((oi, i) => `<div class="o${want.has(oi) ? ' y' : x.sel.has(oi) ? ' n' : ''}"><span>${want.has(oi) ? '✓' : x.sel.has(oi) ? '✗' : '・'}</span><span>${i + 1}. ${optText(x.q, oi)}</span></div>`).join('')}</div></div>`;
     }).join('')}</div>` : ''}`;
 }
 /* ========== 關於 ========== */
