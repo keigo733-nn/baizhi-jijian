@@ -1,4 +1,5 @@
-# 白紙技檢：把題庫 PDF（study-system 的 jijian-raw 分支，由你的 Mac 下載）整理成網站用的題目資料 data/
+# 白紙技檢：把題庫 PDF（study-system 的 jijian-raw 分支，由你的 Mac 下載）整理成網站用的題目資料 data/，和每個職類的網頁 j/、sitemap.xml
+# data/fp/ 是每一版題庫的「題目指紋」，換版時靠它把考生的紀錄搬到新版的同一題，所以舊版的不能刪（build.py 會自己清掉用不到的舊題庫和圖片）
 # 什麼時候跑：每季自動（1、4、7、10 月 10 號早上 10:37，台灣時間，在 8 號 Mac 抓完題庫之後），手動（Actions → build-data → Run workflow），或改了 tools/ 裡的程式時自動跑
 name: build-data
 on:
@@ -21,16 +22,16 @@ jobs:
         with: { repository: keigo733-nn/study-system, ref: jijian-raw, path: raw }
       - uses: actions/setup-python@v5
         with: { python-version: '3.12' }
-      - run: pip install -q pymupdf pillow
+      - run: pip install -q pymupdf==2.3 pillow==13.0.0      # 固定版本：換版本時圖片會整批重新壓縮
       - name: 解析題目
         run: |
-          rm -rf data && python3 tools/build.py raw data
+          python3 tools/build.py raw data
           touch .nojekyll
       - name: 存回專案
         run: |
           git config user.name "jijian-bot"
           git config user.email "jijian-bot@users.noreply.github.com"
-          git add -A data .nojekyll
+          git add -A data j sitemap.xml .nojekyll
           if git diff --cached --quiet; then echo "沒有變更"; exit 0; fi
           git commit -q -m "題目資料更新 $(date -u +%F)"
-          git push -q
+          git pull -q --rebase && git push -q
