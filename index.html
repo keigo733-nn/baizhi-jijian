@@ -549,7 +549,7 @@ function proportional(pool, n) {
   picked.push(...take(rem, n - picked.length)); return shuffle(picked).slice(0, n);
 }
 async function mock(p) {
-  const job = jobOf(S.job), all = await questionsOf(job), high = /甲|乙/.test(job.lv), v = $('#view');
+  const job = jobOf(S.job), all = await questionsOf(job), high = /甲|乙/.test(job.lv) && job.multi !== 0, v = $('#view');   // 按摩乙級的題庫全是單選，用單選 80 題的考法，滿分才會是 100
   const sv = !p.go && savedMock(job.id);
   if (sv) {
     const byK = new Map(all.map(q => [q.k, q])), list = sv.list.map(x => byK.has(x.k) ? { q: byK.get(x.k), pt: x.pt, order: x.order, sel: new Set(x.sel) } : null);
@@ -569,7 +569,7 @@ async function mock(p) {
   if (!p.go) {
     v.innerHTML = `<h1>模擬考</h1><div class="card"><p>${high
       ? '照甲、乙級的考法：<b>單選 60 題（每題 1 分）＋複選 20 題（每題 2 分，全對才給分）</b>。單選裡有 16 題是共同科目（四科各 4 題）。'
-      : '照丙級、單一級的考法：<b>單選 80 題，每題 1.25 分</b>，其中 16 題是共同科目（四科各 4 題）。'}${job.own.some(isMG) ? (high
+      : `${/甲|乙/.test(job.lv) ? '這個職類的題庫全是單選題' : '照丙級、單一級的考法'}：<b>單選 80 題，每題 1.25 分</b>，其中 16 題是共同科目（四科各 4 題）。`}${job.own.some(isMG) ? (high
         ? '<br>這個職類 116 年起還要考<b>機工相關職類共用題：單選 10 題＋複選 6 題</b>（共 22 分），也照比例放進來了。'
         : '<br>這個職類 116 年起還要考<b>機工相關職類共用題 16 題</b>（共 20 分），也照比例放進來了。') : ''}</p>
       <p>考試時間 100 分鐘，<b>60 分及格</b>。專業題依各工作項目的題數比例抽題（實際配分以技檢中心公告的檢定規範為準）。做錯的題目會自動收進錯題本。</p>
