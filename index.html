@@ -171,6 +171,11 @@ body{background-image:var(--bg-img,none);background-repeat:no-repeat;background-
 .top .job{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:4px 12px;max-width:min(52vw,320px);min-width:0;text-align:left}
 .top .job b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .top .job:hover{border-color:var(--blue)}
+/* LOGO 連到白紙系列首頁，回技檢首頁按這顆 */
+.hm{flex:none;display:inline-flex;align-items:center;gap:4px;min-height:36px;padding:4px 6px;border-radius:10px;color:var(--sub);text-decoration:none;font-size:.9rem;white-space:nowrap}
+.hm[hidden]{display:none}.hm svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}.hm:hover{color:var(--blue)}
+.hm:focus-visible,.brand:focus-visible{outline:3px solid color-mix(in srgb,var(--blue) 45%,transparent);outline-offset:2px}
+@media(max-width:520px){.hm span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.hm{padding:4px 8px}}
 @media(max-width:520px){.brand{white-space:nowrap}.top .job:not([hidden]){max-width:46vw}header.top .in:has(.job:not([hidden])) .brand small{display:none}}
 /* 首頁主卡 */
 .hero{padding:18px}
@@ -370,7 +375,8 @@ try{var hh=BZ_HOLI.active(),k=hh?hh.skin:localStorage.getItem("skin");if(k==="au
 </head>
 <body>
 <header class="top"><div class="in">
-  <a class="brand" href="#home"><span class="blogo" aria-hidden="true"><svg width="28" height="28" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><rect width="40" height="40" rx="9" class="lg-bg"/><path d="M9 7h12l6 6v18H9z" class="lg-paper"/><path d="M21 7v6h6" class="lg-fold"/><path d="M13 16h8M13 20h5" class="lg-line" stroke-width="2" stroke-linecap="round" opacity=".8"/><circle cx="27" cy="27" r="7.5" class="lg-seal"/><path d="M23.4 27.3l2.5 2.5 4.8-5.3" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>白紙技檢 <small>by Yellow</small></a>
+  <a class="brand" href="https://keigo733-nn.github.io/" target="_blank" rel="noopener" title="到白紙系列首頁（開新分頁）"><span class="blogo" aria-hidden="true"><svg width="28" height="28" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><rect width="40" height="40" rx="9" class="lg-bg"/><path d="M9 7h12l6 6v18H9z" class="lg-paper"/><path d="M21 7v6h6" class="lg-fold"/><path d="M13 16h8M13 20h5" class="lg-line" stroke-width="2" stroke-linecap="round" opacity=".8"/><circle cx="27" cy="27" r="7.5" class="lg-seal"/><path d="M23.4 27.3l2.5 2.5 4.8-5.3" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>白紙技檢 <small>by Yellow</small></a>
+  <a class="hm" id="hm" href="#home" title="白紙技檢首頁" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v8.5a.5.5 0 0 1-.5.5H15v-6H9v6H4.5a.5.5 0 0 1-.5-.5z"/></svg><span>首頁</span></a>
   <button class="job" id="jobBtn" type="button" hidden></button>
   <button class="sk-btn" id="skBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="skPop" title="換配色">🎨<span>配色</span></button>
 </div></header>
@@ -498,6 +504,7 @@ async function route() {
   drawJobBtn();
   const first = !route.open; route.open = true;
   const fn = routes[name] || (S.job ? home : pick);
+  $('#hm').hidden = fn === home || !S.job && ![about, sync, install, logPage, routes.report].includes(fn);   // 首頁、還沒選職類的選單：不用「首頁」這顆
   if (!S.job && fn !== pick && fn !== about && fn !== sync && fn !== install && fn !== logPage && name !== 'report') { pick(); if (first) firstOpen(); return; }
   window.scrollTo(0, 0); stopTimer();
   try { await fn(p); } catch (e) {
@@ -1020,7 +1027,8 @@ function about() {
 /* ========== 更新紀錄 ==========
    每次更新，在最上面加一筆 [日期, [改了什麼…]]，寫考生看得懂的話 */
 const LOG = [
-  ['2026/12/29', ['第一次使用時，從主畫面打開或按左上角 LOGO 回到首頁，點職類會沒反應，已經修好',
+  ['2026/12/29', ['左上角的 LOGO 改成連到白紙系列首頁，會開新分頁，考到一半的模擬考不會中斷；要回技檢首頁，按 LOGO 旁邊的「首頁」',
+    '第一次使用時，從主畫面打開或按左上角 LOGO 回到首頁，點職類會沒反應，已經修好',
     '同時開兩個分頁練習，後存的那一頁會蓋掉另一頁的紀錄，現在兩邊的紀錄都會留著',
     '考試倒數：門市服務乙級、就業服務乙級、職業安全衛生管理乙級、國貿業務丙級、按摩乙級和丙級、鍋爐操作甲級的學科不在全國統一的日期考，改成提醒你收到准考證再填日期',
     '首頁標出這是 116 年 1 月 1 日起報名適用的新版題庫；在那之前報名的人，考的是舊版',

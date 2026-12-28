@@ -38,7 +38,7 @@ def head(title, desc, url, depth):
 <title>{e(title)}</title><meta name="description" content="{e(desc)}"><link rel="canonical" href="{url}">
 <meta property="og:site_name" content="白紙系列"><meta property="og:type" content="website"><meta property="og:locale" content="zh_TW"><meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}"><meta property="og:url" content="{url}"><meta property="og:image" content="{SITE}icon-512.png">
 <meta name="theme-color" content="#2F6FA8"><link rel="icon" href="{up}icon-192.png"><link rel="apple-touch-icon" href="{up}icon-192.png"><link rel="stylesheet" href="{up}j/page.css"><script src="{up}j/page.js"></script></head><body>
-<header class="top"><div class="in"><a class="brand" href="{up}"><img src="{up}icon-192.png" width="28" height="28" alt="">白紙技檢 <small>by Yellow</small></a><a class="all" href="{up}j/">全部職類</a></div></header><main class="wrap">'''
+<header class="top"><div class="in"><a class="brand" href="https://keigo733-nn.github.io/" target="_blank" rel="noopener" title="到白紙系列首頁（開新分頁）"><img src="{up}icon-192.png" width="28" height="28" alt="">白紙技檢 <small>by Yellow</small></a><nav class="nv"><a class="all" href="{up}">首頁</a><a class="all" href="{up}j/">全部職類</a></nav></div></header><main class="wrap">'''
 FOOT = '''<p class="foot">題目與答案整理自勞動部勞動力發展署技能檢定中心公告的「學科測試參考資料」。技檢中心說明：學科參考資料僅供參考，不得做為測試試題或答案之依據。<br>白紙技檢是「<a href="https://keigo733-nn.github.io/">白紙系列</a>」的一員，免費、不用註冊。by <a href="https://www.youtube.com/@YellowDebug" rel="noopener">Yellow思考路徑</a></p></main>
 <script>window.goatcounter={path:"白紙技檢・職類頁"}</script><script data-goatcounter="https://keigo733.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script></body></html>
 '''
@@ -59,7 +59,7 @@ body{margin:0;background:var(--bg-img,none) no-repeat,var(--paper);color:var(--i
 a{color:var(--blue)}.wrap{max-width:760px;margin:0 auto;padding:0 16px 40px}
 header.top{border-bottom:1px solid var(--line)}header.top .in{max-width:760px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px}
 .brand{font:800 1.15rem var(--serif);text-decoration:none;color:var(--ink);display:flex;align-items:center;gap:8px}.brand img{border-radius:7px}.brand small{font:500 .72rem var(--sans);color:var(--sub)}
-.all{padding:8px 0}h1{font:800 1.6rem/1.4 var(--serif);margin:22px 0 6px}h2{font:700 1.1rem/1.4 var(--sans);margin:0 0 8px}
+.nv{display:flex;gap:16px;white-space:nowrap}.all{padding:8px 0}h1{font:800 1.6rem/1.4 var(--serif);margin:22px 0 6px}h2{font:700 1.1rem/1.4 var(--sans);margin:0 0 8px}
 .lead{margin:0 0 14px;color:var(--sub)}.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin:14px 0}
 .go{display:block;text-align:center;background:var(--blue);color:var(--on-accent);font-weight:700;font-size:1.1rem;text-decoration:none;border-radius:999px;padding:14px;margin:12px 0 6px}
 .note{color:var(--sub);font-size:.88rem;margin:4px 0 0}ul.p{margin:0;padding-left:1.2em}ul.w{list-style:none;margin:0;padding:0}ul.w li{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--line)}ul.w li:first-child{border-top:0}ul.w span:last-child{color:var(--sub);white-space:nowrap}
