@@ -105,6 +105,7 @@ input[type=search]{width:100%;font:inherit;padding:11px 14px;border:1px solid va
 .navgrid button.r{background:var(--ok-soft);border-color:var(--ok)}.navgrid button.x{background:var(--bad-soft);border-color:var(--bad)}
 .score{font:800 3rem/1 var(--serif);margin:6px 0}
 .pass{color:var(--ok)}.fail{color:var(--bad)}
+.log-day h2{font-size:1rem;margin:0 0 6px}.log-day ul{margin:0;padding-left:1.3em;line-height:1.8}
 .foot{margin:30px 0 0;font-size:.8rem;color:var(--sub);line-height:1.8}
 .toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:var(--card);padding:8px 16px;border-radius:999px;font-size:.88rem;z-index:20;opacity:0;transition:.2s;pointer-events:none}
 .toast.on{opacity:1}
@@ -383,9 +384,26 @@ const DATA = 'data/';
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const KEY = 'bzjj:v1';   // 題目的鍵：題庫檔:工作項目:題號（題號每個工作項目重新從 1 開始）
-let S = (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } })();
+const readRaw = () => { try { return localStorage.getItem(KEY); } catch (e) { return null; } };
+let RAW = readRaw(), S = (() => { try { return JSON.parse(RAW) || {}; } catch (e) { return {}; } })();   // RAW＝這一頁上次讀到或寫下的內容，跟現在存的不一樣，就是另一個分頁存過
 S.st ||= {}; S.mocks ||= [];
-let saveT = 0; const save = () => { clearTimeout(saveT); saveT = setTimeout(() => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { toast('瀏覽器空間不足，紀錄沒有存到'); } }, 150); dispatchEvent(new Event('bzjj-dirty')); };
+/** 另一個分頁（或主畫面版）存過的紀錄合進來：每一題取比較新的那次。這一頁正在看的職類不換 */
+function takeIn() {
+  const now = readRaw(); if (!now || now === RAW) return false;
+  RAW = now; let o; try { o = JSON.parse(now); } catch (e) { return false; }
+  const job = S.job, jobT = S.jobT; S = SY.merge(S, { ...o, app: 'jijian' }).S; S.st ||= {}; S.mocks ||= [];
+  if (job) { S.job = job; S.jobT = jobT; }
+  return true;
+}
+function keep() {
+  clearTimeout(saveT); saveT = 0; takeIn();
+  try { const t = JSON.stringify(S); localStorage.setItem(KEY, t); RAW = t; } catch (e) { toast('瀏覽器空間不足，紀錄沒有存到'); }
+}
+let saveT = 0; const save = () => { clearTimeout(saveT); saveT = setTimeout(keep, 150); dispatchEvent(new Event('bzjj-dirty')); };
+const flush = () => { if (saveT) keep(); };
+addEventListener('pagehide', flush);
+document.addEventListener('visibilitychange', () => { if (document.hidden) flush(); else if (takeIn() && /^#?(home)?$/.test(location.hash.split('?')[0])) route(); });
+addEventListener('storage', e => { if (e.key === KEY && !document.hidden && takeIn() && /^#?(home)?$/.test(location.hash.split('?')[0])) route(); });
 const toast = m => { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove('on'), 2200); };
 let IDX = null; const BANK = {};
 async function loadIndex() { if (!IDX) IDX = await fetch(DATA + 'index.json', { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error('題庫目錄載入失敗'); return r.json(); }).then(x => { x.n ??= Object.values(x.banks).reduce((a, b) => a + b.n, 0); return x; }); return IDX; }
@@ -471,8 +489,8 @@ const optText = (q, oi) => q.whole ? `<b style="font-size:1.3rem">${'①②③�
 const orderOf = q => q.whole ? q.o.map((_, i) => i) : q.o.some(x => NOSHUF.test(x)) ? q.o.map((_, i) => i) : shuffle(q.o.map((_, i) => i));
 const LETTER = '①②③④⑤⑥';
 /* ========== 路由 ========== */
-const routes = { home, pick, practice, wrongs, mock, result, about, sync, install, report: () => { about(); report(); } };
-function go(h) { location.hash = h; }
+const routes = { home, pick, practice, wrongs, mock, result, about, sync, install, log: logPage, report: () => { history.replaceState(null, '', '#about'); about(); report(); } };   // 網址換成 #about，關掉之後再按「回報問題」才打得開
+function go(h) { if (location.hash === '#' + h) route(); else location.hash = h; }   // 已經在那個網址：瀏覽器不會通知換頁，自己重畫
 async function route() {
   const [name, qs] = location.hash.replace(/^#/, '').split('?');
   const p = Object.fromEntries(new URLSearchParams(qs || ''));
@@ -480,7 +498,7 @@ async function route() {
   drawJobBtn();
   const first = !route.open; route.open = true;
   const fn = routes[name] || (S.job ? home : pick);
-  if (!S.job && fn !== pick && fn !== about && fn !== sync && fn !== install && name !== 'report') { pick(); if (first) firstOpen(); return; }
+  if (!S.job && fn !== pick && fn !== about && fn !== sync && fn !== install && fn !== logPage && name !== 'report') { pick(); if (first) firstOpen(); return; }
   window.scrollTo(0, 0); stopTimer();
   try { await fn(p); } catch (e) {
     if (!/fetch|載入失敗|load failed|network/i.test(e.message)) throw e;       // 沒網路、又沒存過這個職類
@@ -585,9 +603,9 @@ async function home() {
       <p class="muted small hint">${all ? '也可以去考一次模擬考，看看有沒有忘記的。' : td && td.n < td.per ? '<button type="button" class="linkbtn" data-go="practice">不限題數，一直練</button>' : '選項每次都會重新排列，不能靠背位置。'}</p></section>
     <div class="actions">
       <button type="button" class="act" data-go="wrongs"><b>錯題本 ${wrong ? `<span style="color:var(--bad)">${wrong}</span>` : ''}</b><span>做錯的自動收在這裡，看得到哪幾題最常錯</span></button>
-      <button type="button" class="act" data-go="mock">${(() => { const sv = savedMock(job.id); return sv ? `<b>模擬考・考到一半</b><span>${sv.end > Date.now() ? `剩 ${fmt(sv.end - Date.now())}，已作答 ${sv.list.filter(y => y.sel.length).length}/${sv.list.length}，點這裡接著考` : '時間到了，點這裡看成績'}</span>` : `<b>模擬考</b><span>${/甲|乙/.test(job.lv) ? '單選 60＋複選 20' : '單選 80 題'}，60 分及格</span>`; })()}</button>
+      <button type="button" class="act" data-go="mock">${(() => { const sv = savedMock(job.id); return sv ? `<b>模擬考・考到一半</b><span>${sv.end > Date.now() ? `剩 ${fmt(sv.end - Date.now())}，已作答 ${sv.list.filter(y => y.sel.length).length}/${sv.list.length}，點這裡接著考` : '時間到了，點這裡看成績'}</span>` : `<b>模擬考</b><span>${/甲|乙/.test(job.lv) && job.multi !== 0 ? '單選 60＋複選 20' : '單選 80 題'}，60 分及格</span>`; })()}</button>
     </div>
-    ${td ? '' : examCard(job, qs)}
+    ${td ? '' : examCard(job, qs)}${verNote(job)}
     ${(() => { const kinds = [['multi', '複選題', isMulti, /甲|乙/.test(job.lv) ? '甲乙級一題 2 分，要全對才給分' : ''], ['pic', '圖片題', isPic, '看圖作答的題目']]
       .map(([k, nm, f, tip]) => { const g = qs.filter(f); return g.length >= 10 ? { k, nm, tip, n: g.length, d: g.filter(q => isDone(q.k)).length } : null; }).filter(Boolean);
       return kinds.length ? `<div class="card"><h2>專練</h2><p class="muted small">只練某一種題目，做法和「繼續練」一樣。</p><ul class="wis">${kinds.map(x => line(`data-go="practice?scope=${x.k}"`, '只練' + x.nm, x.d, x.n, 0)).join('')}</ul>${kinds.some(x => x.tip) ? `<p class="muted small" style="margin:6px 0 0">${kinds.filter(x => x.tip).map(x => `${x.nm}：${x.tip}`).join('。')}。</p>` : ''}</div>` : ''; })()}
@@ -603,6 +621,12 @@ async function home() {
   $$('[data-go]', v).forEach(b => b.onclick = () => go(b.dataset.go));
   $$('[data-w]', v).forEach(b => b.onclick = () => go('practice?scope=' + encodeURIComponent(b.dataset.w)));
   bindExam(job);
+}
+/* 題庫剛換版（官方寫「自○年○月○日起報檢者適用」）的前後三個月：那天之前就報名、還沒考的人，考的是舊版 */
+function verNote(job) {
+  const now = Date.now(), D = [...job.own, ...job.com].map(b => (IDX.banks[b].apply || '').match(/自(\d+)年0?(\d+)月0?(\d+)日起報檢者適用/)).filter(Boolean)
+    .map(m => ({ t: new Date(+m[1] + 1911, m[2] - 1, +m[3]).getTime(), s: `${m[1]} 年 ${m[2]} 月 ${m[3]} 日` })).filter(x => now > x.t - 92 * 864e5 && now < x.t + 92 * 864e5).sort((a, b) => b.t - a.t)[0];
+  return D ? `<p class="small muted">這裡是 ${D.s}起報名適用的新版題庫。在那之前就報名、還沒考的，考的是舊版，有一部分題目不一樣。</p>` : '';
 }
 /* ========== 練習（練到每題都對） ========== */
 let P = null;
@@ -713,9 +737,9 @@ addEventListener('keydown', e => {
 let M = null, timerT = 0;
 /* 考到一半的模擬考存在這台手機（不同步）：時間照算，跟真的考試一樣 */
 const MK = 'bzjj:mock';
-function saveMock() { if (!M || M.done) return; try { localStorage.setItem(MK, JSON.stringify({ job: M.job, i: M.i, end: M.end, list: M.list.map(x => ({ k: x.q.k, pt: x.pt, order: x.order, sel: [...x.sel], f: x.f ? 1 : 0 })) })); } catch (e) {} }
-function savedMock(job) { try { const s = JSON.parse(localStorage.getItem(MK) || 'null'); return s && s.job === job && Array.isArray(s.list) ? s : null; } catch (e) { return null; } }
-const dropMock = () => { try { localStorage.removeItem(MK); } catch (e) {} };
+function saveMock() { if (!M || M.done) return; try { localStorage.setItem(MK + ':' + M.job, JSON.stringify({ job: M.job, i: M.i, end: M.end, list: M.list.map(x => ({ k: x.q.k, pt: x.pt, order: x.order, sel: [...x.sel], f: x.f ? 1 : 0 })) })); } catch (e) {} }
+function savedMock(job) { try { const s = JSON.parse(localStorage.getItem(MK + ':' + job) || localStorage.getItem(MK) || 'null'); return s && s.job === job && Array.isArray(s.list) ? s : null; } catch (e) { return null; } }
+const dropMock = (job = S.job) => { try { localStorage.removeItem(MK + ':' + job); if (JSON.parse(localStorage.getItem(MK) || 'null')?.job === job) localStorage.removeItem(MK); } catch (e) {} };   // 沒帶職類的 MK 是 12/28 以前存的
 function runTimer() { stopTimer(); timerT = setInterval(() => { const left = M.end - Date.now(); const t = $('#tm'); if (t) { t.textContent = fmt(left); t.classList.toggle('hot', left < 10 * 60e3); } if (left <= 0) { stopTimer(); submitMock(true); } }, 1000); }
 const stopTimer = () => { clearInterval(timerT); timerT = 0; };
 function take(arr, n) { return shuffle(arr).slice(0, Math.max(0, n)); }
@@ -796,7 +820,7 @@ function drawMock() {
   $('#nx').onclick = () => { if (last) return drawCheck(); M.i++; drawMock(); };
   $('#sb').onclick = drawCheck;
   $('#fl').onclick = () => { x.f = !x.f; drawMock(); $('#fl').focus({ preventScroll: true }); };
-  $('#nv').ontoggle = () => { M.nav = $('#nv').open; };
+  $('#nv').ontoggle = e => { M.nav = e.target.open; };
   if ($('#zm')) $('#zm').onclick = () => zoomQ(q, x.order);
   bindNav(v); warm(M.list[M.i + 1]?.q);
 }
@@ -813,7 +837,7 @@ function drawCheck() {
   scrollTo(0, 0); $('#bk').onclick = drawMock; $('#ok').onclick = () => submitMock(); bindNav(v);
 }
 function submitMock(timeup) {
-  stopTimer(); dropMock();
+  stopTimer(); dropMock(M.job);
   let score = 0, right = 0; const n = M.list.length, did = M.list.filter(x => x.sel.size).length;
   for (const x of M.list) {
     const want = new Set([...x.q.ans].map(c => +c - 1)); x.ok = want.size === x.sel.size && [...want].every(i => x.sel.has(i)); if (x.ok) { score += x.pt; right++; }
@@ -848,8 +872,9 @@ const ansHtml = x => {
 const zoomable = q => !!(q.whole || q.figs || q.inl);
 function overlay(cls, html, label) {
   const d = document.createElement('div'), from = document.activeElement; d.className = cls; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-label', label); d.innerHTML = html;
-  const close = () => { if (!d.isConnected) return; d.remove(); removeEventListener('hashchange', close); document.removeEventListener('keydown', key, true); document.documentElement.classList.remove('noscroll'); if (from?.isConnected) from.focus({ preventScroll: true }); };
+  const close = () => { if (!d.isConnected) return; d.remove(); removeEventListener('hashchange', close); removeEventListener('popstate', close); if (history.state?.ov === d.id) history.back(); document.removeEventListener('keydown', key, true); document.documentElement.classList.remove('noscroll'); if (from?.isConnected) from.focus({ preventScroll: true }); };
   const key = e => { if (e.key === 'Escape') { e.preventDefault(); close(); } else if (e.key === 'Tab') { const L = $$('button,a,input,textarea,select', d).filter(x => !x.disabled && x.offsetParent); if (!L.length) return; const i = L.indexOf(document.activeElement); if (e.shiftKey ? i <= 0 : i === L.length - 1) { e.preventDefault(); L[e.shiftKey ? L.length - 1 : 0].focus(); } } };
+  d.id = 'ov' + Date.now(); history.pushState({ ov: d.id }, ''); addEventListener('popstate', close);      // 手機按「上一頁」：只關掉這個視窗，不離開題目
   document.body.append(d); document.documentElement.classList.add('noscroll'); document.addEventListener('keydown', key, true); addEventListener('hashchange', close);
   d.addEventListener('click', e => { if (e.target === d || e.target.closest('[data-x]')) close(); });
   return { d, close };
@@ -992,8 +1017,47 @@ function about() {
     <p><button type="button" class="btn" id="abRp">回報問題或建議</button> <a class="btn" href="#install">加到主畫面</a></p>${foot()}`;
   $('#abRp').onclick = () => report();
 }
+/* ========== 更新紀錄 ==========
+   每次更新，在最上面加一筆 [日期, [改了什麼…]]，寫考生看得懂的話 */
+const LOG = [
+  ['2026/12/29', ['第一次使用時，從主畫面打開或按左上角 LOGO 回到首頁，點職類會沒反應，已經修好',
+    '同時開兩個分頁練習，後存的那一頁會蓋掉另一頁的紀錄，現在兩邊的紀錄都會留著',
+    '考試倒數：門市服務乙級、就業服務乙級、職業安全衛生管理乙級、國貿業務丙級、按摩乙級和丙級、鍋爐操作甲級的學科不在全國統一的日期考，改成提醒你收到准考證再填日期',
+    '首頁標出這是 116 年 1 月 1 日起報名適用的新版題庫；在那之前報名的人，考的是舊版',
+    '圖片放大時按手機的返回鍵，會關掉圖片、留在原來那一題',
+    '考到一半的模擬考，每個職類分開留著，換去考別的職類也不會不見',
+    '改正 3 題裡的怪字，還有按摩乙級模擬考按鈕上的題數',
+    '新增這頁更新紀錄']],
+  ['2026/12/24', ['題庫重新整理：原本整題是截圖的 4,700 多題改成清楚的文字，圖片放回題目和選項裡原本的位置；官方刪掉的 403 題不再出',
+    '技檢中心換題庫時，你練過的紀錄會自動搬到新版的同一題',
+    '練習多了「不會，看答案」和「我是猜的」，這些題目之後都會再考你；圖片點一下可以放大，題目有錯可以直接回報',
+    '錯題本可以看清單，錯最多次的排前面',
+    '模擬考：沒作答的不算做錯，隨時可以交卷，不確定的題目可以做記號；按摩乙級改成單選 80 題',
+    '找職類可以打平常的說法，例如「水電」「照服員」',
+    '可以把題庫存起來，沒有網路也能練；也可以加到手機主畫面',
+    '每個職類有自己的網頁，可以直接把連結傳給同學']],
+  ['2026/12/22', ['首頁重新排過：「繼續練」放在最上面，工作項目點整列就能開始練，也看得到每一項練到哪裡',
+    '練習看得到做到第幾題；用電腦可以按鍵盤作答',
+    '會列出你練過的職類，換來換去比較快']],
+  ['2026/12/18', ['每季自動檢查技檢中心有沒有換題庫，有換就跟著更新']],
+  ['2026/12/17', ['新增大字畫面（黑底黃字、白底黑字），在 🎨 配色選單最上面',
+    '考試倒數可以直接選 116 年的梯次']],
+  ['2026/12/15', ['新增專練：只練複選題，或只練有圖片的題目',
+    '模擬考中途離開，下次可以接著考',
+    '手機、電腦同步，可以跟白紙六法用同一組同步碼',
+    '新增考試倒數：填好考試日期，會算出每天要練幾題',
+    '模擬考照 116 年的新配分出題，機械相關職類會加考「機工相關職類」共用題',
+    '新增 🎨 配色選單，跟白紙六法同一套 7 種風格；聖誕節和農曆新年期間自動換成節日風格']],
+  ['2026/12/10', ['白紙技檢上線：選好職類，把每一題都練到對，做錯的自動收進錯題本，還有模擬考',
+    '附圖的題目直接看得到圖']]
+];
+function logPage() {
+  $('#view').innerHTML = `<h1>更新紀錄</h1><p class="muted">白紙技檢每次改了什麼，新的在最上面。</p>
+    ${LOG.map(([d, xs]) => `<div class="card log-day"><h2>${esc(d)}</h2><ul class="small">${xs.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>`).join('')}
+    <a class="btn" href="#home">回首頁</a>${foot()}`;
+}
 const foot = () => `<div class="foot">白紙技檢是「白紙系列」的一員：<a href="https://keigo733-nn.github.io/">白紙書房・白紙六法・白紙手邊 →</a><br>
-  題庫來源：技能檢定中心學科測試參考資料${IDX ? `（${esc(IDX.updated)} 下載）` : ''}・<a href="#about">關於白紙技檢</a>・<a href="j/">全部職類的題庫</a>・<a href="#sync">手機、電腦同步</a>・<a href="#report">回報問題</a><br>
+  題庫來源：技能檢定中心學科測試參考資料${IDX ? `（${esc(IDX.updated)} 下載）` : ''}・<a href="#about">關於白紙技檢</a>・<a href="j/">全部職類的題庫</a>・<a href="#sync">手機、電腦同步</a>・<a href="#report">回報問題</a>・<a href="#log">更新紀錄（${LOG[0][0].slice(5)}）</a><br>
   by <a href="https://www.youtube.com/@YellowDebug" target="_blank" rel="noopener">Yellow思考路徑</a>。覺得有用，歡迎<a href="https://www.youtube.com/@YellowDebug?sub_confirmation=1" target="_blank" rel="noopener">訂閱</a>或用「超級感謝」支持。</div>`;
 /* ========== 手機、電腦同步 ==========
    跟白紙六法同一套做法、同一個 Firebase（baizhi-liufa）：同步碼＝鑰匙，資料在裝置上先壓縮、加密才上傳，雲端只有亂碼。
@@ -1116,7 +1180,7 @@ const SY = (() => {
           const r = await pull(id, key, st.rev);
           if (r.busy) { await new Promise(ok => setTimeout(ok, 3000)); continue; }
           const mv = r.data && r.data.st ? await moveRecords(r.data.st) : 0;
-          if (r.data) { const m = merge(S, r.data); if (m.changed || JSON.stringify(payload(m.S)) !== JSON.stringify(payload(S))) { S = m.S; S.st ||= {}; S.mocks ||= []; try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} } res.changed += m.changed; }
+          if (r.data) { const m = merge(S, r.data); if (m.changed || JSON.stringify(payload(m.S)) !== JSON.stringify(payload(S))) { S = m.S; S.st ||= {}; S.mocks ||= []; keep(); } res.changed += m.changed; }
           const mine = payload(S), h = await sha(JSON.stringify(mine));
           if (r.rev && h === st.hash && (r.same || !r.data)) { st.rev = r.rev; break; }                       // 沒有新東西
           if (r.data && !mv && h === await sha(JSON.stringify(payload(r.data)))) { st.rev = r.rev; st.hash = h; break; }  // 雲端跟這台一樣
@@ -1153,7 +1217,7 @@ const SY = (() => {
   addEventListener('bzjj-dirty', () => { if (!state().code) return; dirtyFlag = true; clearTimeout(timer); timer = setTimeout(() => syncNow(), 120000); });
   document.addEventListener('visibilitychange', () => {
     const st = state(); if (!st.code) return;
-    if (document.hidden) { if (dirtyFlag) { clearTimeout(timer); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} syncNow(); } }
+    if (document.hidden) { if (dirtyFlag) { clearTimeout(timer); keep(); syncNow(); } }
     else if (Date.now() - (st.at || 0) > 60000) syncNow();
   });
   setTimeout(() => { if (state().code) syncNow(); }, 3000);
@@ -1251,14 +1315,16 @@ function examCard(job, qs) {
     ${examForm(e)}</div>`;
 }
 /* 考試行事曆（白紙首頁 /calendar/）：列出還沒考的技檢梯次，點一下就帶入學科日期 */
+const OWN_DAY = ['03100-1', '07200-2', '07200-3', '18100-2', '19500-2', '20000-3', '22200-2'];   // 116 年簡章：鍋爐甲級（模擬機具）、按摩乙丙級、門市乙級、就業服務乙級、國貿丙級、職安衛管理乙級
 function calPick(setE) {
   const box = $('#exCal'); if (!box) return;
+  if (OWN_DAY.includes(S.job)) { box.innerHTML = '<p class="small" style="margin:10px 0 0">這個職類的學科和術科同一天考，日期由辦理單位另外通知，<b>不在全國統一的學科考試日</b>。收到准考證再填日期就可以。</p>'; box.hidden = false; return; }
   fetch('/calendar/exam-calendar-116.json').then(r => r.ok ? r.json() : null).then(j => {
     if (!j || !box.isConnected) return;
     const now = new Date(), t = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
     const L = (j.exams || []).filter(e => e.group === '技檢' && e.exam && /^\d{4}-\d{2}-\d{2}$/.test(e.exam.from) && e.exam.from >= t);
     if (!L.length) return;
-    box.innerHTML = `<p class="muted small" style="margin:10px 0 6px">或直接選梯次（學科測試日，官方預定）：</p><div class="row" style="flex-wrap:wrap;gap:6px">${L.map((e, i) => { const [, m, d] = e.exam.from.split('-').map(Number); return `<button class="btn" type="button" data-exc="${i}">第 ${String(e.code).split('-').pop().replace(/\D/g, '')} 梯次 ${m}/${d}</button>`; }).join('')}</div><p class="small" style="margin:6px 0 0"><a href="/calendar/" target="_blank" rel="noopener">看完整考試行事曆 ↗</a></p>`;
+    box.innerHTML = `<p class="muted small" style="margin:10px 0 6px">或直接選梯次（學科測試日，官方預定）：</p><div class="row" style="flex-wrap:wrap;gap:6px">${L.map((e, i) => { const [, m, d] = e.exam.from.split('-').map(Number); return `<button class="btn" type="button" data-exc="${i}">第 ${String(e.code).split('-').pop().replace(/\D/g, '')} 梯次 ${m}/${d}</button>`; }).join('')}</div><p class="small muted" style="margin:6px 0 0">不是每個職類、級別每一梯都辦，報名前先看簡章。<a href="/calendar/" target="_blank" rel="noopener">看完整考試行事曆 ↗</a></p>`;
     box.querySelectorAll('[data-exc]').forEach(b => b.onclick = () => setE(L[+b.dataset.exc].exam.from));
   }).catch(() => {});
 }

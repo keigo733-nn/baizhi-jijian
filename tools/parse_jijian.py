@@ -37,6 +37,7 @@ def pieces(spans, near=None):
             else: g = [c['bbox'][0], c['bbox'][2], m + k + '}']; out.append(g)
     return out
 def tidy(t):
+    t = t.replace('Ƃ', '')                                # 官方原檔裡看不見的控制碼（0x81），解析出來會變成這個字，有 3 題
     t = re.sub(r'\s+([\^_]\{)', r'\1', t)
     t = re.sub(r'(\^\{[^}]*)\}\s*\^\{', r'\1', t); return re.sub(r'(_\{[^}]*)\}\s*_\{', r'\1', t)
 line_text = lambda spans: tidy(''.join(p[2] for p in pieces(spans))).strip()
