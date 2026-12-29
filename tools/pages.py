@@ -1,6 +1,7 @@
 # 每個職類級別一頁靜態網頁（給 Google 找得到、老師可以直接貼連結）：j/<職類代號-級別>/index.html、j/index.html（總覽）、sitemap.xml
 # 由 build.py 在題庫整理完後呼叫；配色和節日主題直接從 index.html 抓，兩邊才會一樣
 import json, os, re, html, glob, shutil
+PAGES_DATE = '2026-12-29'   # 這支程式改了頁面上的字，就把日期換成當天；網站地圖取它和題庫日期比較新的那個
 SITE = 'https://keigo733-nn.github.io/baizhi-jijian/'
 e = html.escape
 def pretty(n):
@@ -80,9 +81,9 @@ header.top{border-bottom:1px solid var(--line)}header.top .in{max-width:760px;ma
             rows += [(pre + D['wi'].get(str(k), ''), c[k]) for k in sorted(c)]
         S = ''.join(f'<div class="q"><small>{e(wn)}</small><p>{i}. {rich(q[3])}</p><ol>{"".join("<li>" + rich(o) + "</li>" for o in q[4])}</ol><details><summary>看答案</summary>（{e(q[2])}）{rich(q[4][int(q[2]) - 1])}</details></div>' for i, (wn, q) in enumerate(samples([b for b in j['own'] if banks[b]['pid'] == j['pid']] or j['own'], {b: B(b) for b in j['own']}), 1))
         sib = ''.join(f'<a href="../{x["id"]}/">{e(pretty(x["name"]))}{e(x["lv"])}</a>' for x in by[j['pid']] if x['id'] != j['id'])
-        w(os.path.join(J, j['id'], 'index.html'), head(f'{n}{lv}學科題庫線上練習（{j["n"]} 題）＋模擬考｜白紙技檢',
-            f'{n}{lv}技術士學科題庫 {j["n"]} 題，加共同科目 {cn} 題，線上直接練。選項每次重新排列、錯題自動收集、模擬考 60 分及格。免費、不用註冊。', url, 2) + f'''
-<h1>{e(n)}{e(lv)} 學科題庫</h1><p class="lead">專業科目 {j["n"]} 題＋共同科目 {cn} 題，照技檢中心公告的題庫整理。</p>
+        w(os.path.join(J, j['id'], 'index.html'), head(f'{n}{lv}學科題庫線上測驗（{j["n"]} 題）・免費刷題｜白紙技檢',
+            f'{n}{lv}技術士技能檢定學科題庫 {j["n"]} 題，加共同科目 {cn} 題，線上刷題、模擬考都免費，不用註冊。選項每次重新排列，做錯的自動收進錯題本，模擬考 60 分及格。', url, 2) + f'''
+<h1>{e(n)}{e(lv)} 學科題庫線上測驗</h1><p class="lead">專業科目 {j["n"]} 題＋共同科目 {cn} 題，照技能檢定中心公告的題庫整理，打開就能刷題。</p>
 <a class="go" href="../../?j={j["id"]}">▶ 開始練習{e(n)}{e(lv)}</a><p class="note">免費、不用註冊。選項每次重新排列，做錯的自動收進錯題本。</p>
 <div class="card"><h2>{e(lv)}學科怎麼考</h2><ul class="p">{"".join(f"<li>{e(t)}</li>" for t in how(j, banks))}</ul></div>
 <div class="card"><h2>題庫有哪些工作項目</h2><ul class="w">{"".join(f"<li><span>{e(a)}</span><span>{c} 題</span></li>" for a, c in rows)}</ul></div>
@@ -90,12 +91,12 @@ header.top{border-bottom:1px solid var(--line)}header.top .in{max-width:760px;ma
 {f'<div class="card"><h2>同一職類的其他級別</h2><div class="lv">{sib}</div></div>' if sib else ''}
 ''' + FOOT)
     L = ''.join(f'<div class="card"><h2>{e(pretty(g[0]["name"]) if len({x["name"] for x in g}) == 1 else g[0]["name"].split("─")[0])}</h2><div class="lv">' + ''.join(f'<a href="{x["id"]}/">{e(x["lv"]) if len({y["name"] for y in g}) == 1 else e(pretty(x["name"])) + e(x["lv"])}・{x["n"]} 題</a>' for x in g) + '</div></div>' for g in by.values())
-    w(os.path.join(J, 'index.html'), head(f'技術士技能檢定學科題庫總覽（{len(I["jobs"])} 個職類級別）｜白紙技檢', f'全國技術士技能檢定甲級、乙級、丙級、單一級學科題庫，{len(I["jobs"])} 個職類級別、{I["n"]:,} 題，線上免費練習，不用註冊。', SITE + 'j/', 1)
-      + f'<h1>全部職類的學科題庫</h1><p class="lead">{len(I["jobs"])} 個職類級別，{I["n"]:,} 題。點一個級別，看怎麼考、題目長怎樣，再開始練。</p>{L}' + FOOT)
+    w(os.path.join(J, 'index.html'), head(f'技能檢定學科題庫總覽｜{len(I["jobs"])} 個職類級別線上測驗、免費刷題｜白紙技檢', f'全國技術士技能檢定甲級、乙級、丙級、單一級學科題庫，{len(I["jobs"])} 個職類級別、{I["n"]:,} 題，線上測驗、刷題都免費，不用註冊。', SITE + 'j/', 1)
+      + f'<h1>技能檢定全部職類的學科題庫</h1><p class="lead">{len(I["jobs"])} 個職類級別，{I["n"]:,} 題。點一個級別，看怎麼考、題目長怎樣，再開始練。</p>{L}' + FOOT)
     for d in glob.glob(os.path.join(J, '*-*')):
         if os.path.basename(d) not in ids: shutil.rmtree(d)
     u = [SITE, SITE + 'j/'] + [f'{SITE}j/{i}/' for i in sorted(ids)]
-    w(os.path.join(ROOT, 'sitemap.xml'), '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + '\n'.join(f'<url><loc>{x}</loc><lastmod>{I["updated"]}</lastmod></url>' for x in u) + '\n</urlset>\n')
+    w(os.path.join(ROOT, 'sitemap.xml'), '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + '\n'.join(f'<url><loc>{x}</loc><lastmod>{max(I["updated"], PAGES_DATE)}</lastmod></url>' for x in u) + '\n</urlset>\n')
     print('pages', len(ids) + 1)
 if __name__ == '__main__':
     import sys; main(sys.argv[1], os.path.dirname(os.path.abspath(sys.argv[1])))

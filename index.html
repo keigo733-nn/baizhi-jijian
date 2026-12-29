@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>白紙技檢｜丙級・乙級學科題庫＋模擬考（技術士技能檢定）</title>
-<meta name="description" content="技術士技能檢定（甲級、乙級、丙級）學科題庫線上練習：全部職類和共同科目，選項每次重新排列，錯題自動收集反覆練，模擬考照題數配分、60 分及格。免費、免註冊。">
+<title>技能檢定題庫免費刷題｜丙級・乙級學科線上測驗｜白紙技檢</title>
+<meta name="description" content="技能檢定學科題庫，打開網頁就能刷題：甲級、乙級、丙級、單一級全部職類和共同科目，線上測驗、模擬考都免費，免註冊。選項每次重新排列，做錯的自動收進錯題本，模擬考照題數配分，60 分及格。中餐烹調、堆高機操作、電腦軟體應用、職業安全衛生管理都有。">
 <link rel="canonical" href="https://keigo733-nn.github.io/baizhi-jijian/">
 <meta property="og:site_name" content="白紙系列">
-<meta property="og:title" content="白紙技檢｜丙級・乙級學科題庫＋模擬考（技術士技能檢定）">
-<meta property="og:description" content="技術士學科題庫，全部職類都能練。選項每次重新排列、錯題自動收集、模擬考 60 分及格。免費、免註冊。">
+<meta property="og:title" content="技能檢定題庫免費刷題｜丙級・乙級學科線上測驗｜白紙技檢">
+<meta property="og:description" content="技術士技能檢定學科題庫，全部職類都能刷。選項每次重新排列、錯題自動收集、模擬考 60 分及格。免費、免註冊。">
 <meta property="og:url" content="https://keigo733-nn.github.io/baizhi-jijian/">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="zh_TW">
@@ -381,7 +381,10 @@ try{var hh=BZ_HOLI.active(),k=hh?hh.skin:localStorage.getItem("skin");if(k==="au
   <button class="sk-btn" id="skBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="skPop" title="換配色">🎨<span>配色</span></button>
 </div></header>
 <div class="skpop" id="skPop" hidden role="dialog" aria-label="配色"></div>
-<main class="wrap" id="view"><p class="muted" style="margin-top:30px">載入中…</p></main>
+<main class="wrap" id="view"><div id="pre"><h1>技能檢定題庫，免費線上刷題</h1>
+<p class="muted">丙級、乙級、甲級、單一級都能練。選好職類就能開始線上測驗，做錯的自動收進錯題本，也可以做模擬考。免費、免註冊。</p>
+<p><a href="j/">看全部職類的題庫，和每一級學科怎麼考 →</a></p></div><p class="muted" style="margin-top:30px">載入中…</p></main>
+<script>/* 練過的人直接看載入中，不用再看一次介紹 */ try { if (localStorage.getItem('bzjj:v1') || location.search || location.hash.length > 1) document.getElementById('pre').remove(); } catch (e) {}</script>
 <div class="toast" id="toast"></div>
 <script>
 'use strict';
@@ -565,7 +568,9 @@ async function pick(p) {
   // 練過的職類放最上面，換來換去不用重新搜尋（只看職類自己的題庫，共用題庫不算）
   const used = new Set(Object.keys(S.st).map(k => k.split(':')[0]));
   const mine = IDX.jobs.filter(j => j.id === S.job || j.own.some(b => b.startsWith(j.pid) && used.has(b))).sort((a, b) => (b.id === S.job) - (a.id === S.job)).slice(0, 6);
-  v.innerHTML = `<h1>你要考哪一個職類？</h1>
+  v.innerHTML = `${S.job ? '<h1>你要考哪一個職類？</h1>' : `<h1>技能檢定題庫，免費線上刷題</h1>
+    <p class="muted">丙級、乙級、甲級、單一級都能練。選好職類就能開始線上測驗，做錯的自動收進錯題本，也可以做模擬考。免費、免註冊。</p>
+    <h2>你要考哪一個職類？</h2>`}
     <p class="muted">收錄技能檢定中心公告的全部學科題庫：${IDX.jobs.length} 個職類級別、${IDX.n.toLocaleString()} 題。共同科目（職業安全衛生、工作倫理與職業道德、環境保護、節能減碳）每個職類都會一起練到。</p>
     ${mine.length ? `<div class="card mine"><h2>你練過的</h2><div class="row">${mine.map(j => `<button type="button" class="btn${j.id === S.job ? ' on' : ''}" data-j="${j.id}">${esc(j.name)} ${esc(j.lv)}</button>`).join('')}</div></div>` : ''}
     <input type="search" id="q" aria-label="搜尋職類" placeholder="搜尋職類，例如：中餐、堆高機" autocomplete="off">
@@ -1027,7 +1032,9 @@ function about() {
 /* ========== 更新紀錄 ==========
    每次更新，在最上面加一筆 [日期, [改了什麼…]]，寫考生看得懂的話 */
 const LOG = [
-  ['2026/12/29', ['左上角的 LOGO 改成連到白紙系列首頁，會開新分頁，考到一半的模擬考不會中斷；要回技檢首頁，按 LOGO 旁邊的「首頁」',
+  ['2026/12/29', ['第一次來的人，首頁先看到這裡是什麼：技能檢定題庫，免費線上刷題',
+    '每個職類的網頁標題改成大家會搜的說法，例如「堆高機操作單一級學科題庫線上測驗」',
+    '左上角的 LOGO 改成連到白紙系列首頁，會開新分頁，考到一半的模擬考不會中斷；要回技檢首頁，按 LOGO 旁邊的「首頁」',
     '第一次使用時，從主畫面打開或按左上角 LOGO 回到首頁，點職類會沒反應，已經修好',
     '同時開兩個分頁練習，後存的那一頁會蓋掉另一頁的紀錄，現在兩邊的紀錄都會留著',
     '考試倒數：門市服務乙級、就業服務乙級、職業安全衛生管理乙級、國貿業務丙級、按摩乙級和丙級、鍋爐操作甲級的學科不在全國統一的日期考，改成提醒你收到准考證再填日期',
