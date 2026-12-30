@@ -383,6 +383,8 @@ try{var hh=BZ_HOLI.active(),k=hh?hh.skin:localStorage.getItem("skin");if(k==="au
 <div class="skpop" id="skPop" hidden role="dialog" aria-label="配色"></div>
 <main class="wrap" id="view"><div id="pre"><h1>技能檢定題庫，免費線上刷題</h1>
 <p class="muted">丙級、乙級、甲級、單一級都能練。選好職類就能開始線上測驗，做錯的自動收進錯題本，也可以做模擬考。免費、免註冊。</p>
+<p>熱門職類：<a href="j/15100-4/">堆高機操作單一級</a>、<a href="j/22200-2/">職業安全衛生管理乙級</a>、<a href="j/07602-3/">中餐烹調（葷食）丙級</a>、<a href="j/07700-3/">烘焙食品丙級</a>、<a href="j/11800-3/">電腦軟體應用丙級</a>、<a href="j/14900-3/">會計事務丙級</a>、<a href="j/06100-4/">固定式起重機操作單一級</a>、<a href="j/10000-3/">美容丙級</a>、<a href="j/02800-3/">工業電子丙級</a>、<a href="j/20600-3/">飲料調製丙級</a>、<a href="j/12600-2/">建築物室內裝修工程管理乙級</a>。</p>
+<p>每個職類都要考的共同科目：<a href="j/common/90006/">職業安全衛生</a>、<a href="j/common/90007/">工作倫理與職業道德</a>、<a href="j/common/90008/">環境保護</a>、<a href="j/common/90009/">節能減碳</a>。</p>
 <p><a href="j/">看全部職類的題庫，和每一級學科怎麼考 →</a></p></div><p class="muted" style="margin-top:30px">載入中…</p></main>
 <script>/* 練過的人直接看載入中，不用再看一次介紹 */ try { if (localStorage.getItem('bzjj:v1') || location.search || location.hash.length > 1) document.getElementById('pre').remove(); } catch (e) {}</script>
 <div class="toast" id="toast"></div>
@@ -1032,7 +1034,9 @@ function about() {
 /* ========== 更新紀錄 ==========
    每次更新，在最上面加一筆 [日期, [改了什麼…]]，寫考生看得懂的話 */
 const LOG = [
-  ['2026/12/30', ['「回報問題」換成許願板：想要的功能、不好用的地方，寫一張貼給館長，也可以附截圖。題目有錯，還是在那一題下面按「這題怪怪的，回報」']],
+  ['2026/12/30', ['「回報問題」換成許願板：想要的功能、不好用的地方，寫一張貼給館長，也可以附截圖。題目有錯，還是在那一題下面按「這題怪怪的，回報」',
+    '每個職類的網頁多了 116 年報名和考試日期、官方題庫 PDF、題庫版本、常見問題',
+    '共同科目，和 11 個熱門職類，多了「題目與答案」頁：一個工作項目一頁，可以遮住答案自己考']],
   ['2026/12/29', ['第一次來的人，首頁先看到這裡是什麼：技能檢定題庫，免費線上刷題',
     '每個職類的網頁標題改成大家會搜的說法，例如「堆高機操作單一級學科題庫線上測驗」',
     '左上角的 LOGO 改成連到白紙系列首頁，會開新分頁，考到一半的模擬考不會中斷；要回技檢首頁，按 LOGO 旁邊的「首頁」',
@@ -1073,7 +1077,7 @@ function logPage() {
     <a class="btn" href="#home">回首頁</a>${foot()}`;
 }
 const foot = () => `<div class="foot">白紙技檢是「白紙系列」的一員：<a href="https://keigo733-nn.github.io/">白紙書房・白紙六法・白紙手邊 →</a><br>
-  題庫來源：技能檢定中心學科測試參考資料${IDX ? `（${esc(IDX.updated)} 下載）` : ''}・<a href="#about">關於白紙技檢</a>・<a href="j/">全部職類的題庫</a>・<a href="#sync">手機、電腦同步</a>・<a href="#log">更新紀錄（${LOG[0][0].slice(5)}）</a><br>
+  題庫來源：技能檢定中心學科測試參考資料${IDX ? `（${esc(IDX.updated)} 下載）` : ''}・<a href="#about">關於白紙技檢</a>・<a href="j/">全部職類的題庫</a>・<a href="j/common/90006/">共同科目題目與答案</a>・<a href="#sync">手機、電腦同步</a>・<a href="#log">更新紀錄（${LOG[0][0].slice(5)}）</a><br>
   📌 <a href="${WISH}" target="_blank" rel="noopener">許願板</a>：少了什麼、哪裡不好用，寫一張貼給館長<br>
   by <a href="https://www.youtube.com/@YellowDebug" target="_blank" rel="noopener">Yellow思考路徑</a>。覺得有用，歡迎<a href="https://www.youtube.com/@YellowDebug?sub_confirmation=1" target="_blank" rel="noopener">訂閱</a>或用「超級感謝」支持。</div>`;
 /* ========== 手機、電腦同步 ==========
